@@ -10,6 +10,7 @@
 - 本轮使用已确认书页视觉来源、Impeccable上下文与craft-floor、GSAP React/性能清理原则及humanizer-zh处理文字。没有伪造新的审美评分或手机帧率。初次完整检查之外，仅为已发现问题和后续变更运行对应验证。
 - 此段于推送前记录。GitHub提交与Cloudflare部署状态确认后另补；本地通过不等于已经上线。
 - 用户随后明确要求跳过剩余验收、直接上传GitHub和部署Cloudflare。本轮不再重试页面或补跑测试；未完成的手机和正式站浏览器验收保持未完成状态，发布结果仅依据GitHub与Cloudflare返回记录。
+- 发布后补记：功能提交`a1f0ea0664201c283ebf8119e781aa7f79db8ae8`已正常推送main。[GitHub检查](https://github.com/Estiado/social-commons/actions/runs/44326883652/job/134880456733)为completed/success；[Cloudflare Pages](https://github.com/Estiado/social-commons/runs/134880910618)为completed/success，明确返回`Deployed successfully`，对应预览为[82cab05a.social-commons.pages.dev](https://82cab05a.social-commons.pages.dev)。未追加正式站浏览器验收；临时预览进程已不再匹配，未关闭其他服务。
 
 ## 日新与群鉴的串联阅读 · 2026-11-02
 
