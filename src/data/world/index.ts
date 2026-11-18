@@ -1,6 +1,7 @@
 import type { WorldStory } from './types';
 
 const loaders: Record<string, () => Promise<{ default: WorldStory }>> = {
+  'luigi-mangione': () => import('./luigi.ts'),
   'cop31-climate-gap': () => import('./climateGap.ts'),
   'weather-prediction': () => import('./weatherPrediction.ts'),
   'ai-energy': () => import('./aiEnergy.ts'),

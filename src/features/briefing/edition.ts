@@ -24,8 +24,8 @@ const news = [
   })),
 ].sort((a, b) => b.date.localeCompare(a.date));
 // Complete, sourced classical works; no clipping a long poem into a single slogan.
-const poems = QUOTE_CATALOGUE.filter((item) => /^q1(?:0\d|1[0-8])$/u.test(item.id));
-const concepts = DAILY_KNOWLEDGE.filter((item) => /^d1(?:1[5-9]|[234]\d|50)$/u.test(item.id));
+const poems = QUOTE_CATALOGUE.filter((item) => /^q1(?:[01]\d|20)$/u.test(item.id));
+const concepts = DAILY_KNOWLEDGE.filter((item) => /^d1(?:1[5-9]|[234]\d|5[0-3])$/u.test(item.id));
 const newsDates = [...new Set(news.map((item) => item.date))].sort();
 
 function newsForDay(day: string, dayIndex: number) {

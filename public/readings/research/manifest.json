@@ -33,5 +33,48 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "checkedAt": "2026-11-02",
     "modified": false
+  },
+  {
+    "file": "refund-evidence-2026.pdf",
+    "title": "Generative AI-Enabled Refund Fraud in Chinese E-Commerce: Investigation on Merchants and Platform Workers",
+    "authors": [
+      "Shuning Zhang",
+      "Eve He",
+      "Xiao Zhan",
+      "Shijing He",
+      "Robert Xiao",
+      "Xin Yi",
+      "Hewu Li"
+    ],
+    "source": "https://arxiv.org/pdf/2606.03215",
+    "publication": "https://arxiv.org/abs/2606.03215",
+    "pages": 18,
+    "bytes": 1372591,
+    "sha256": "d5f32d93993b8821cc3ab612976970cc31f41b6065e784577daa4e21e873e439",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "checkedAt": "2026-11-18",
+    "modified": false
+  },
+  {
+    "file": "seeing-is-not-knowing-2026.pdf",
+    "title": "Seeing Is Not Knowing: The Epistemic Limits of LLM-Based Mental Health Inference from Youth Social Media Conversations",
+    "authors": [
+      "Xiaohan Ding",
+      "Mengting Tu",
+      "Andrew H. Zhao",
+      "Jamie Zelazny",
+      "Candice L. Biernesser",
+      "Munmun De Choudhury"
+    ],
+    "source": "https://arxiv.org/pdf/2611.08565",
+    "publication": "https://arxiv.org/abs/2611.08565",
+    "pages": 26,
+    "bytes": 5247893,
+    "sha256": "71fa16974f6f64670c48736893f52c8c5e943cd5bc3f495db9f76114017f4ee0",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "checkedAt": "2026-11-18",
+    "modified": false
   }
 ]

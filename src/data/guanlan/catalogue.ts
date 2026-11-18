@@ -1,8 +1,10 @@
+import { NOV18_EVENTS } from './november18Summaries.ts';
 import { EDITORIAL } from '../../../.artifacts/editorial/guanlan/catalogue.ts';
 import type { GuanlanEventSummary } from './types';
 
 /** Lightweight entry points; event bodies are requested only on their own pages. */
 export const GUANLAN_EVENTS: GuanlanEventSummary[] = [
+  ...NOV18_EVENTS,
   {
     id: 'cop31-november-2026',
     title: EDITORIAL['GUANLAN_EVENTS.cop31-november-2026.title'],

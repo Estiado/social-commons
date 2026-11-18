@@ -1,53 +1,69 @@
-import { Link, useOutletContext } from 'react-router-dom';
-import { BookTypeField } from './BookTypeField';
-import { TYPE_PAPER_GRADIENT } from './typePaper';
-import './type-home.css';
-
-const chapters = [
-  { label: '日新', path: '/daily' },
-  { label: '群鉴', path: '/events' },
-  { label: '撷英', path: '/quotes' },
-  { label: '议论文素材', path: '/essay' },
-  { label: '观澜', path: '/guanlan' },
-  { label: '知天下', path: '/world' },
-];
+import { Link } from 'react-router-dom';
+import { BOOK_CHAPTERS } from './chapters';
+import { BookMist } from './BookMist';
 
 export default function BookContents() {
-  const { openSearch } = useOutletContext<{ openSearch: () => void }>();
-
   return (
-    <section
-      className="book-contents type-home"
-      aria-label="社科通识总目录"
-      style={{ backgroundImage: TYPE_PAPER_GRADIENT }}
-    >
+    <section className="book-contents" aria-label="社科通识总目录" data-book-scene>
+      <div className="book-landscape" aria-hidden="true">
+        <img
+          className="book-paper-photo"
+          src="/book/qianziwen-paper.webp"
+          width="2400"
+          height="1400"
+          alt=""
+          fetchPriority="high"
+        />
+      </div>
       <div className="book-contents-ink">
-        <h1 className="book-masthead">社科通识</h1>
-        <nav className="book-contents-nav" aria-labelledby="book-contents-heading">
-          <h2 id="book-contents-heading" className="book-directory-heading">
-            目录
+        <h1 className="book-masthead book-floating-type" data-book-letter aria-label="社科通识">
+          {Array.from('社科通识').map((character, index) => (
+            <span key={index} data-book-glyph aria-hidden="true">
+              {character}
+            </span>
+          ))}
+        </h1>
+        <nav
+          className="book-contents-nav"
+          aria-labelledby="book-contents-heading"
+          data-tour="book-contents"
+        >
+          <h2
+            id="book-contents-heading"
+            className="book-directory-heading book-floating-type"
+            data-book-letter
+            aria-label="目录"
+          >
+            {Array.from('目录').map((character, index) => (
+              <span key={index} data-book-glyph aria-hidden="true">
+                {character}
+              </span>
+            ))}
           </h2>
-          <div>
-            <div className="book-chapter-columns">
-              {chapters.map((chapter) => (
-                <Link key={chapter.path} to={chapter.path} className="book-chapter-link">
-                  {chapter.label}
-                </Link>
-              ))}
-            </div>
-            <div className="type-home-tools">
-              <button type="button" onClick={openSearch}>
-                全站搜索
-              </button>
-              <Link to="/reading">阅读空间</Link>
-            </div>
+          <div className="book-chapter-columns">
+            {BOOK_CHAPTERS.map((chapter) => (
+              <Link
+                key={chapter.id}
+                to={chapter.path}
+                className="book-chapter-link book-floating-type"
+                data-book-letter
+                aria-label={chapter.label}
+                data-tour={'home-' + (chapter.id === 'guanlan' ? 'topics' : chapter.id)}
+              >
+                <span aria-hidden="true">
+                  {Array.from(chapter.label).map((character, index) => (
+                    <span key={index} data-book-glyph>
+                      {character}
+                    </span>
+                  ))}
+                </span>
+                <span className="book-link-mark" aria-hidden="true" />
+              </Link>
+            ))}
           </div>
         </nav>
       </div>
-      <BookTypeField />
-      <a className="type-home-credit" href="/type-study/licenses/MATERIALS.md">
-        材质出处
-      </a>
+      <BookMist />
     </section>
   );
 }

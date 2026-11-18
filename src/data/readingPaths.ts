@@ -9,6 +9,7 @@ export interface ReadingPath {
 }
 
 export const DAILY_READING_PATHS: readonly ReadingPath[] = [
+ {id:'services',title:EDITORIAL['daily.services.title'],intro:EDITORIAL['daily.services.intro'],connection:EDITORIAL['daily.services.connection'],steps:[{id:'d151',note:EDITORIAL['daily.services.step0']},{id:'d152',note:EDITORIAL['daily.services.step1']},{id:'d127',note:EDITORIAL['daily.services.step2']}]},
   {
     id: 'choice',
     title: EDITORIAL['daily.choice.title'],

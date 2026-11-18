@@ -1,6 +1,8 @@
+import { LUIGI_SUMMARY } from './luigiSummary.ts';
 import { EDITORIAL } from '../../../.artifacts/editorial/world/catalogue.ts';
 import type { WorldStorySummary } from './types';
 export const WORLD_STORIES: WorldStorySummary[] = [
+  LUIGI_SUMMARY,
   {
     id: 'cop31-climate-gap',
     title: EDITORIAL['cop31.title'],

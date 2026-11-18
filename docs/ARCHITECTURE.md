@@ -1,5 +1,7 @@
 # 架构与数据边界
 
+2026-11-18正式外壳改为`src/features/book/BookLayout.tsx`，首页`BookContents`、栏目`BookCatalogue`，正文和私人路由继续使用原页面。日新/群鉴的`?view=paths`进入原串联阅读页。旧`components/Layout.tsx`及活字组件不是当前应用入口；书页不携带试行站的API隔离与禁用Supabase开关。维护边界见[正式整合记录](BOOK_PRODUCTION_2026-11-18.md)。
+
 已确认的受众、产品定位与约束见根目录[PRODUCT.md](../PRODUCT.md)。Impeccable流程默认保存在`.impeccable/config.json`，它属于开发流程配置，不是页面实现；记录为暂停的待办不能自动实施。
 
 ## 分层

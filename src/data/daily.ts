@@ -1,3 +1,4 @@
+import { NOV18_KNOWLEDGE } from './knowledge/november18.ts';
 import { CHOICE_KNOWLEDGE } from './knowledge/choiceAndLabels.ts';
 import { ATTENTION_KNOWLEDGE } from './knowledge/attentionAndSystems.ts';
 import { EDITORIAL } from '../../.artifacts/editorial/daily.ts';
@@ -12,6 +13,7 @@ import { NOVEMBER_KNOWLEDGE } from './knowledge/november.ts';
 // EXPORTS: DAILY_KNOWLEDGE, getTodayKnowledge
 
 export const DAILY_KNOWLEDGE: IDailyKnowledge[] = [
+  ...NOV18_KNOWLEDGE,
   ...NOVEMBER_KNOWLEDGE,
   ...CHOICE_KNOWLEDGE,
   ...ATTENTION_KNOWLEDGE,
