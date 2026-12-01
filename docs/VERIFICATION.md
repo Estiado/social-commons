@@ -1,4 +1,4 @@
-# 验证记录 · 2026-10-20—11-18
+# 验证记录 · 2026-10-20—12-01
 
 ## 正式首页镜头与六栏目扩充 · 2026-12-01
 
@@ -6,7 +6,8 @@
 - 最终完整`npm run check`退出0，128/128测试；类型、ESLint、生产构建、Cloudflare函数打包、Word/PDF生成通过。日志`.artifacts/dec01-publish-check.log`。两份SQL种子仅生成，本轮未连接生产数据库执行迁移或种子。
 - 四尺寸32状态无横向溢出、无未命名main按钮/输入、无pageerror；搜索快速关闭/重开、资料检索、正文往返、合成手机轻点/滑动、无WebGL与减少动态回退均实测。独立的交接清理上限修正后再次验证；证据与实际限制见audit，不冒充全浏览器或真机认证。
 - Impeccable两条warning与Taste构图例外分别记录，未伪报自动0告警。最终内容为95组2057字段；仅站方公开资料更新，旧私人正文、划线和导出模型不迁移。
-- 当前为发布前结果；远端提交与Cloudflare状态确认后补记。
+- 发布后补记：[PR #10](https://github.com/Estiado/social-commons/pull/10)以merge方式合入main，发布提交`a0b384424b76697c0fc82b883d540a34ff0db6da`。[GitHub检查](https://github.com/Estiado/social-commons/actions/runs/46656196631/job/142673210321)与[Cloudflare Pages](https://github.com/Estiado/social-commons/runs/142673196119)均completed/success；Cloudflare明确Deploy successful，部署快照为[d2ba2f2c.social-commons.pages.dev](https://d2ba2f2c.social-commons.pages.dev/)。PR分支另外出现3项Netlify规则/变更检查失败；这些来自旧Netlify集成，不是Cloudflare结果。`config/README.md`明确该平台不再作为当前生产入口，本轮没有修改其配置。
+- 正式域名`https://social-commons.pages.dev/`实际验收：首页6目录及新素材出处链接可见，镜头时间/位置推进，鼠标推动后42字模活跃且边缘有响应，暂停后帧数不再变化。新AI学习指导正文、俄乌11月底补章及q121《终南别业》完整文本可读，三页无遗留首页ghost；390×844观澜目录加载手机左叶图、25篇及5分类，无横向溢出，抽查pageerror为空。证据`.artifacts/dec01-production-{home,motion,content}.txt`和正式站桌面/手机截图仅留本机，不提交。此次线上抽查不扩大为真机、全浏览器或全页认证。
 
 
 ## 书页正式整合与近期内容 · 2026-11-18

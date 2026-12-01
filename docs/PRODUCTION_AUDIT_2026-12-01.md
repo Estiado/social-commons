@@ -51,4 +51,4 @@ Taste原规则结果`.artifacts/dec01-taste/report.json`，三尺寸。任务内
 
 ## 发布状态
 
-本记录为发布前证据。GitHub、Cloudflare及正式域名的实际结果补在`VERIFICATION.md`，不得由本地check推定已上线。
+本报告主体保留发布前审查快照。PR #10已合入main，GitHub、Cloudflare及正式域名的实际验收结果已补在`VERIFICATION.md`，与本地check分别记录。
