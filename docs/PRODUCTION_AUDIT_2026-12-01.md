@@ -35,6 +35,8 @@
 - 减少动态模式：场景不创建、动态层不显示、静态图完成；目录仍在。图像在断点切换后等待解码，再看截图，避免把尚未更换的桌面整书误当手机最终图片。
 - 截图包含`dec01-camera-clean.png`、`dec01-mobile-paper.png`及`dec01-reduced-home.png`，仅留D盘忽略目录，不入Git。
 
+补充.artifacts/dec01-navigation-qa.txt：1440与390px分别实走群鉴、撷英、素材、观澜、知天下，共10次正常跨章，完成后临时层均0；两次Escape中断后inert均false。720×450等效窄视口无横向溢出、无零升幅字模。
+
 ## 检测器与视觉告警
 
 Impeccable引擎`0.1.17`，结果`.artifacts/dec01-detect-final.json`。返回2条warning：`cream-palette`为用户指定纸色；`low-contrast`报告“unread layer”中“识”2.7:1，扫描时首开简报覆盖页面。实际关闭遮罩后复查，标题墨色`#402f25`在对应纸色`#e8dbc4`上的实色计算约9.3:1，标题周围保留净空；这不等于对全部纹理像素作AA保证。没有把2条warning写成自动0告警。
