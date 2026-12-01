@@ -268,6 +268,9 @@ export default function BookCatalogue({ chapter }: { chapter: BookChapter }) {
                       : `${facets.length} 个${quoteIndex?.unit || '分类'}，${quoteIndex ? matches.length : filtered.length} 篇`
                     : `${matches.length} 篇`}
                 </p>
+                {overview && chapter.id === 'guanlan' && (
+                  <p className="book-category-note">同一篇目可收录于多个主题</p>
+                )}
                 {overview ? (
                   <>
                     <ul className="book-category-list" aria-label={chapter.label + '分类'}>

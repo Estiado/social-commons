@@ -15,7 +15,7 @@ export function homeArrival(
   const main = root.querySelector<HTMLElement>('main')!;
   const bounds = source.getBoundingClientRect();
   const ghost = source.cloneNode(true) as HTMLElement;
-  ghost.classList.add('book-home-ghost');
+  ghost.classList.add('book-home-ghost', 'type-home-ghost');
   ghost.inert = true;
   ghost.removeAttribute('id');
   ghost.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
@@ -89,6 +89,7 @@ export function homeArrival(
     arrival?.kill();
     observer?.disconnect();
     clearTimeout(timeout);
+    clearTimeout(deadline);
     cancelAnimationFrame(waitFrame);
     main.style.removeProperty('visibility');
     root.classList.remove('book-is-arriving');
@@ -96,6 +97,13 @@ export function homeArrival(
     if (book) gsap.set(book, { clearProps: 'transform,opacity,filter' });
     stage.replaceChildren();
   };
+  // Wall-clock guard also releases the page when an occluded browser throttles GSAP frames.
+  const deadline = setTimeout(() => {
+    if (disposed) return;
+    arrive();
+    cleanup();
+    done();
+  }, 6500);
   const sequence = gsap.timeline();
   floating.forEach(({ glyph }, index) =>
     sequence.to(glyph, { y: -32 - index * 2, duration: 1.25, ease: 'sine.inOut' }, index * 0.025),

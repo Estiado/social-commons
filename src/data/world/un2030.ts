@@ -1,3 +1,5 @@
+import { appendStoryUpdate } from './appendUpdate.ts';
+import { UPDATE } from './updateUn2030.ts';
 import { EDITORIAL } from '../../../.artifacts/editorial/world/un2030.ts';
 import type { WorldStory } from './types';
 import { WORLD_STORIES } from './catalogue.ts';
@@ -274,4 +276,4 @@ const story: WorldStory = {
     ],
   },
 };
-export default story;
+export default appendStoryUpdate(story, UPDATE);

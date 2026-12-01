@@ -78,8 +78,8 @@ const loaders: Record<BookChapterId, () => Promise<BookEntry[]>> = {
     );
   },
   guanlan: async () => {
-    const { GUANLAN_EVENTS } = await import('@/data/guanlan/catalogue');
-    return GUANLAN_EVENTS.map((item) =>
+    const { eventsForTopic } = await import('@/data/guanlan/catalogue');
+    return eventsForTopic().map((item) =>
       entry({
         id: item.id,
         title: item.title,

@@ -119,7 +119,7 @@ test('九条长期事件以连贯长读为主，时间书签关联正文，引�
       ),
     );
   }
-  assert.equal(nodes, 82);
+  assert.equal(nodes, 90);
   assert.equal(await getWorldStory('__proto__'), undefined);
   assert.equal(await getWorldStory('constructor'), undefined);
 });
@@ -155,13 +155,13 @@ test('零基础读者能在正文中找到前因、组织区别与法国最新�
     '2026年9月中旬',
     '2026年10月26日',
     '2027年',
-    '尚未来临',
+    '仍需等待执行结果',
     'Parcoursup',
     '局部宵禁',
     '和平',
   ])
     assert.ok(franceText.includes(phrase), phrase);
-  assert.equal(france.timeline.at(-1)?.date, '2026-10-27');
+  assert.equal(france.timeline.at(-1)?.date, '2026-11-10');
   assert.ok(france.questions.some((question) => question.title.includes('2023')));
 });
 

@@ -1,45 +1,45 @@
 import { useEffect, useRef, useState } from 'react';
+import { registerMistSnapshot } from './mistSnapshot';
 import type { TypeFieldScene } from './typeFieldScene';
 
-const reducedMotion = '(prefers-reduced-motion: reduce)';
-
 export function BookTypeField() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const poster = useRef<HTMLImageElement>(null);
-  const owner = useRef<TypeFieldScene | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null),
+    owner = useRef<TypeFieldScene | null>(null);
   const [paused, setPaused] = useState(false);
-  const [status, setStatus] = useState<'pending' | 'ready' | 'fallback'>('pending');
-  const [reduced, setReduced] = useState(() => matchMedia(reducedMotion).matches);
   const pausedRef = useRef(false);
-
+  const [ready, setReady] = useState(false);
+  const [reduced, setReduced] = useState(
+    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   useEffect(() => {
-    const preference = matchMedia(reducedMotion);
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => {
-      if (preference.matches) setStatus('pending');
-      setReduced(preference.matches);
+      setReady(false);
+      setReduced(media.matches);
     };
-    update();
-    preference.addEventListener('change', update);
-    return () => preference.removeEventListener('change', update);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
   }, []);
 
   useEffect(() => {
     pausedRef.current = paused;
-    if (paused) owner.current?.pause();
+    const main = canvas.current?.closest('main');
+    if (paused || main?.inert || main?.dataset.overlayOpen === 'true') owner.current?.pause();
     else owner.current?.resume();
   }, [paused]);
   useEffect(() => {
     if (reduced) return;
     const element = canvas.current!,
-      root = element.closest<HTMLElement>('.book-contents')!;
+      root = element.closest<HTMLElement>('.book-contents')!,
+      main = element.closest<HTMLElement>('main');
     let cancelled = false,
+      unregister = () => {},
       touch: { x: number; y: number } | undefined,
       timer: ReturnType<typeof setTimeout> | undefined;
     const move = (event: PointerEvent) => {
-      if (event.pointerType === 'touch' || (event.target as HTMLElement).closest('a,button'))
-        return;
+      if (event.pointerType === 'touch') return;
+      if ((event.target as HTMLElement).closest('a,button')) return owner.current?.leave();
       const r = element.getBoundingClientRect();
-      if (event.clientY < r.top) return owner.current?.leave();
       owner.current?.point((event.clientX - r.left) / r.width, (event.clientY - r.top) / r.height);
     };
     const leave = () => owner.current?.leave();
@@ -68,36 +68,49 @@ export function BookTypeField() {
       touch = undefined;
       leave();
     };
+    const syncNavigationPause = () => {
+      if (pausedRef.current || main?.inert || main?.dataset.overlayOpen === 'true')
+        owner.current?.pause();
+      else owner.current?.resume();
+    };
+    const navigation = new MutationObserver(syncNavigationPause);
+    if (main)
+      navigation.observe(main, {
+        attributes: true,
+        attributeFilter: ['inert', 'data-overlay-open'],
+      });
     root.addEventListener('pointermove', move, { passive: true });
     root.addEventListener('pointerleave', pointerLeave);
     root.addEventListener('pointerdown', down, { passive: true });
     root.addEventListener('pointerup', up, { passive: true });
     root.addEventListener('pointercancel', cancel);
-    const posterReady = poster.current?.decode().catch(() => {}) ?? Promise.resolve();
-    void posterReady
-      .then(() => (cancelled ? undefined : import('./typeFieldScene')))
+    void import('./typeFieldScene')
       .then((m) => {
-        if (m && !cancelled) return m.createTypeFieldScene(element, () => !cancelled);
+        if (cancelled) throw new Error('Cancelled scene');
+        return m.createTypeFieldScene(element, () => !cancelled);
       })
       .then((scene) => {
-        if (!scene) return;
         if (cancelled) {
           scene.dispose();
           return;
         }
         owner.current = scene;
-        if (pausedRef.current) scene.pause();
+        setReady(true);
+        syncNavigationPause();
         (element as HTMLCanvasElement & { typeScene?: TypeFieldScene }).typeScene = scene;
+        element.dataset.bookMistState = 'ready';
         element.classList.add('has-type-scene');
         element.parentElement?.classList.add('has-live-type-scene');
-        setStatus('ready');
+        unregister = registerMistSnapshot(element, () => scene.capture());
       })
       .catch(() => {
-        if (!cancelled) setStatus('fallback');
+        if (!cancelled) element.dataset.bookMistState = 'fallback';
       });
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      unregister();
+      navigation.disconnect();
       element.classList.remove('has-type-scene');
       element.parentElement?.classList.remove('has-live-type-scene');
       owner.current?.dispose();
@@ -112,31 +125,33 @@ export function BookTypeField() {
   }, [reduced]);
   return (
     <>
-      <div className="book-type-landscape" aria-hidden="true">
+      <div className="book-landscape book-type-landscape" aria-hidden="true">
         <picture className="book-type-picture">
           <source
-            media="(max-width: 700px) and (orientation: portrait)"
+            media="(max-width: 700px)"
             srcSet="/type-study/materials/type-home-static-mobile.webp"
           />
           <img
             className="book-type-poster"
-            ref={poster}
-            fetchPriority="high"
             src="/type-study/materials/type-home-static.webp"
             alt=""
+            fetchPriority="high"
+            width={1440}
+            height={576}
           />
         </picture>
         <canvas
-          className="book-type-canvas"
+          className="book-mist book-type-canvas"
           ref={canvas}
-          data-book-mist-state={reduced ? 'static' : status}
+          data-book-mist-state="pending"
         />
       </div>
-      {!reduced && status === 'ready' && (
+      {ready && !reduced && (
         <button
-          className="type-motion-control"
+          className="book-mist-control type-motion-control"
           type="button"
-          onClick={() => setPaused((value) => !value)}
+          aria-pressed={paused}
+          onClick={() => setPaused((v) => !v)}
         >
           {paused ? '继续动效' : '暂停动效'}
         </button>

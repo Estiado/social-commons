@@ -1,7 +1,4 @@
-import {
-  EDITORIAL,
-  paragraphCopy,
-} from '../../../.artifacts/editorial/guanlan/november18Summaries.ts';
+import { EDITORIAL } from '../../../.artifacts/editorial/guanlan/november18Summaries.ts';
 import type { GuanlanEventSummary } from './types';
 export const NOV18_EVENTS: GuanlanEventSummary[] = [
   {

@@ -1,3 +1,5 @@
+import { appendStoryUpdate } from './appendUpdate.ts';
+import { UPDATE } from './updateWeatherPrediction.ts';
 import { EDITORIAL, paragraphCopy } from '../../../.artifacts/editorial/world/weatherPrediction.ts';
 import type { WorldStory } from './types';
 import { WORLD_STORIES } from './catalogue.ts';
@@ -266,4 +268,4 @@ const story: WorldStory = {
     ],
   },
 };
-export default story;
+export default appendStoryUpdate(story, UPDATE);

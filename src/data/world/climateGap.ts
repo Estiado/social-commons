@@ -1,3 +1,5 @@
+import { appendStoryUpdate } from './appendUpdate.ts';
+import { UPDATE } from './updateClimateGap.ts';
 import { EDITORIAL, paragraphCopy } from '../../../.artifacts/editorial/world/climateGap.ts';
 import { WORLD_STORIES } from './catalogue.ts';
 import type { WorldStory } from './types';
@@ -226,4 +228,4 @@ const story: WorldStory = {
   ],
   relatedEventIds: ['cop31-november-2026'],
 };
-export default story;
+export default appendStoryUpdate(story, UPDATE);

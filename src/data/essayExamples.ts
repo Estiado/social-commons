@@ -1,3 +1,4 @@
+import { DECEMBER_EXAMPLES } from './knowledge/december.ts';
 import { NOV18_EXAMPLES } from './knowledge/november18.ts';
 import { CHOICE_EXAMPLES } from './essay/choiceAndLabels.ts';
 import { CONTRIBUTED_READINGS } from './essay/contributedReadings.ts';
@@ -19,6 +20,7 @@ export interface EssayExample extends MaterialFields {
 // Site examples are source-based summaries, not unattributed copied passages.
 // The same reviewed data can seed Supabase; visitors cannot edit these entries.
 export const ESSAY_EXAMPLES: EssayExample[] = [
+  ...DECEMBER_EXAMPLES,
   ...NOV18_EXAMPLES,
   ...NOVEMBER_EXAMPLES,
   ...CONTRIBUTED_READINGS,

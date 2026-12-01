@@ -1,6 +1,9 @@
 import type { GuanlanEvent } from './types';
 
 const loaders: Record<string, () => Promise<{ default: GuanlanEvent }>> = {
+  'energy-efficiency-2026': () => import('./energyDecember.ts'),
+  'bepicolombo-arrival-2026': () => import('./mercuryDecember.ts'),
+  'ai-prompting-followup-2026': () => import('./promptingDecember.ts'),
   'double11-aftercare-2026': () => import('./refundNovember.ts'),
   'ai-companion-boundaries-2026': () => import('./aiCompanionNovember.ts'),
   'swift-reentry-2026': () => import('./swiftReentry.ts'),

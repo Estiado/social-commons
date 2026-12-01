@@ -1,3 +1,4 @@
+import { DECEMBER_POEMS } from './quotes/december.ts';
 import { NOV18_POEMS } from './quotes/november18.ts';
 import { POSSIBILITY_READINGS } from './quotes/possibilityAndPerspective.ts';
 import { EDITORIAL } from '../../.artifacts/editorial/quotes.ts';
@@ -321,6 +322,7 @@ const QUOTE_TEXTS: Omit<IQuote, 'commentary'>[] = [
 ];
 
 const readingTexts: IQuote[] = [
+  ...DECEMBER_POEMS,
   ...NOV18_POEMS,
   ...EARLY_WINTER_READINGS,
   ...POSSIBILITY_READINGS,

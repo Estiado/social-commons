@@ -2,7 +2,7 @@
 
 活字首页保留原预览的整屏构图。字身和字面仍以摄影木纹与真实字体制作，Declan Sun 实拍供磨损边缘取样。独立预览分支保存了[原件与制作用坐标](https://github.com/Estiado/social-commons/tree/codex/type-preview/design/type-study/source)。
 
-- 长城原图：https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg 。摄影 Severin.stalder，Brandmeister调色；CC BY-SA 3.0：https://creativecommons.org/licenses/by-sa/3.0/ 。原图与派生轮廓同许可，和软件许可分开。原件和前景城垛像素坐标在 design/type-study/source，页面只用羽化轮廓，不显示长城石墙或山体。
+- 长城原图：https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg 。摄影 Severin.stalder，Brandmeister调色；CC BY-SA 3.0：https://creativecommons.org/licenses/by-sa/3.0/ 。原图与派生轮廓同许可，和软件许可分开。原件和前景城垛像素坐标在 design/type-study/source，页面按实拍描边在静止投影位置选择完整字模，远缘字面、侧面与阴影一起融入纸色；不再以整层蒙版裁掉字身，不显示长城石墙或山体。
 - 当前临时木纹：Poly Haven Wood Table 001，https://polyhaven.com/a/wood_table_001 ，CC0：https://polyhaven.com/license 。摄影木纹有调色、去光泽；不冒称实拍古活字。用户要求后续用纪录片旧字模边框改进，尚待确定。
 - 字形：Noto Serif CJK SC SemiBold，官方 https://github.com/notofonts/noto-cjk ，固定ref f8d157532fbfaeda587e826d4cd5b21a49186f7c，OFL-1.1见Noto-OFL.txt。真实字形排成1000字纹理并整体镜像，无生成伪字。源字体不随站点下载。
 - 原文：https://zh.wikisource.org/wiki/千字文 。原作公有领域，不复制现代注释。源文本1000个Unicode字符保留；无字库覆盖的𡓜显示为通行异体牆。
