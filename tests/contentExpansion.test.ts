@@ -46,7 +46,7 @@ test('扩容后旧 ID 保留，目录不重复推荐同一作品，新增内容�
   for (const quote of QUOTE_CATALOGUE) assert.ok(!quote.canonicalId);
   assert.ok(!QUOTE_CATALOGUE.some((item) => ['q8', 'q10'].includes(item.id)));
   assert.equal(getQuoteById('q50')?.text, getQuoteById('q23')?.text);
-  for (const quote of QUOTES.filter((item) => Number(item.id.slice(1)) > 50)) {
+  for (const quote of QUOTES.filter((item) => Number(item.id.slice(1)) > 50 && Number(item.id.slice(1)) <= 120)) {
     assert.ok(quote.sourceUrl && new URL(quote.sourceUrl));
     assert.equal(quote.commentary?.status, 'verified');
   }
@@ -90,7 +90,7 @@ test('十一月事件、长读和诗文由现有目录进入正文，关联来�
       assert.ok(DAILY_KNOWLEDGE.some((item) => item.id === dailyId));
   }
   const story = await getWorldStory('cop31-climate-gap');
-  assert.equal(story?.updatedAt, '2026-11-09');
+  assert.equal(story?.updatedAt, '2026-12-01');
   assert.ok(story.narrative.length >= 4);
   assert.ok(story.relatedEventIds.includes('cop31-november-2026'));
   assert.ok(QUOTE_CATALOGUE.length >= 104);

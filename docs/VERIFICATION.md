@@ -1,5 +1,14 @@
 # 验证记录 · 2026-10-20—11-18
 
+## 正式首页镜头与六栏目扩充 · 2026-12-01
+
+- 用户指定正式站实施。基于远端main `a1f0ea0`及本地交接`aa2f9ef`，在`codex/content-20261201`工作，不改写两个独立试行工作区。首页镜头、内容台账和来源边界见[内容记录](CONTENT_UPDATE_2026-12-01.md)及[本轮审查](PRODUCTION_AUDIT_2026-12-01.md)。
+- 最终完整`npm run check`退出0，128/128测试；类型、ESLint、生产构建、Cloudflare函数打包、Word/PDF生成通过。日志`.artifacts/dec01-publish-check.log`。两份SQL种子仅生成，本轮未连接生产数据库执行迁移或种子。
+- 四尺寸32状态无横向溢出、无未命名main按钮/输入、无pageerror；搜索快速关闭/重开、资料检索、正文往返、合成手机轻点/滑动、无WebGL与减少动态回退均实测。独立的交接清理上限修正后再次验证；证据与实际限制见audit，不冒充全浏览器或真机认证。
+- Impeccable两条warning与Taste构图例外分别记录，未伪报自动0告警。最终内容为95组2057字段；仅站方公开资料更新，旧私人正文、划线和导出模型不迁移。
+- 当前为发布前结果；远端提交与Cloudflare状态确认后补记。
+
+
 ## 书页正式整合与近期内容 · 2026-11-18
 
 - 基于远端main `8060c70`，开发分支`codex/book-content-20261118`，只择入已验收书页`365a255`的组件、材质与许可证；原正式站11月2日/9日内容、串联阅读、正文及私人功能保留。试行API隔离、禁用Supabase和noindex没有进入生产。未操作生产数据库、SMTP、权限或在线种子。
@@ -10,6 +19,7 @@
 - 本轮使用已确认书页视觉来源、Impeccable上下文与craft-floor、GSAP React/性能清理原则及humanizer-zh处理文字。没有伪造新的审美评分或手机帧率。初次完整检查之外，仅为已发现问题和后续变更运行对应验证。
 - 此段于推送前记录。GitHub提交与Cloudflare部署状态确认后另补；本地通过不等于已经上线。
 - 用户随后明确要求跳过剩余验收、直接上传GitHub和部署Cloudflare。本轮不再重试页面或补跑测试；未完成的手机和正式站浏览器验收保持未完成状态，发布结果仅依据GitHub与Cloudflare返回记录。
+- 发布后补记：功能提交`a1f0ea0664201c283ebf8119e781aa7f79db8ae8`已正常推送main。[GitHub检查](https://github.com/Estiado/social-commons/actions/runs/44326883652/job/134880456733)为completed/success；[Cloudflare Pages](https://github.com/Estiado/social-commons/runs/134880910618)为completed/success，明确返回`Deployed successfully`，对应预览为[82cab05a.social-commons.pages.dev](https://82cab05a.social-commons.pages.dev)。未追加正式站浏览器验收；临时预览进程已不再匹配，未关闭其他服务。
 
 ## 日新与群鉴的串联阅读 · 2026-11-02
 

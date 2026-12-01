@@ -1,0 +1,153 @@
+import { EDITORIAL } from '../../../.artifacts/editorial/history/december.ts';
+import type { IEvent } from '../types';
+export const DECEMBER_HISTORY: IEvent[] = [
+  {
+    id: 'jikji-printing',
+    title: EDITORIAL['jikji-printing.title'],
+    date: '1377年《直指》；约1455年古登堡圣经',
+    location: '高丽清州；欧洲美因茨',
+    category: '文化与思想',
+    summary: EDITORIAL['jikji-printing.summary'],
+    summarySources: [
+      {
+        title: 'BnF：Jikji, a treasure of the world of printing',
+        url: 'https://www.bnf.fr/en/jikji-treasure-world-printing',
+      },
+      {
+        title: 'UNESCO：《直指》世界记忆名录申报材料',
+        url: 'https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf',
+      },
+    ],
+    academicPapers: [],
+    references: [
+      {
+        title: 'BnF：Jikji, a treasure of the world of printing',
+        url: 'https://www.bnf.fr/en/jikji-treasure-world-printing',
+      },
+      {
+        title: 'UNESCO：《直指》世界记忆名录申报材料',
+        url: 'https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf',
+      },
+      {
+        title: 'BnF：《直指》馆藏目录',
+        url: 'https://catalogue.bnf.fr/ark:/12148/cb44421589b',
+      },
+    ],
+    perspectives: [
+      {
+        id: 'jikji-printing-0',
+        role: '法国国家图书馆的馆藏说明',
+        title: EDITORIAL['jikji-printing.view.0.title'],
+        description: EDITORIAL['jikji-printing.view.0.description'],
+        source: 'BnF：Jikji, a treasure of the world of printing',
+        sourceType: '后世研究',
+        sourceUrl: 'https://www.bnf.fr/en/jikji-treasure-world-printing',
+        original: 'using movable, cast metal characters',
+        quote: '以铸造的金属活字印刷',
+        translated: true,
+        locator: 'What is Jikji? / A treasure of humanity',
+      },
+      {
+        id: 'jikji-printing-1',
+        role: '联合国教科文组织名录材料',
+        title: EDITORIAL['jikji-printing.view.1.title'],
+        description: EDITORIAL['jikji-printing.view.1.description'],
+        source: 'UNESCO：《直指》世界记忆名录申报材料',
+        sourceType: '后世研究',
+        sourceUrl:
+          'https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf',
+        original: 'in July 1377',
+        quote: '1377年7月',
+        translated: true,
+        locator: '申报材料Summary',
+      },
+      {
+        id: 'jikji-printing-2',
+        role: '法国国家图书馆的编目记录',
+        title: EDITORIAL['jikji-printing.view.2.title'],
+        description: EDITORIAL['jikji-printing.view.2.description'],
+        source: 'BnF：《直指》馆藏目录',
+        sourceType: '后世研究',
+        sourceUrl: 'https://catalogue.bnf.fr/ark:/12148/cb44421589b',
+        original: '[1377]',
+        quote: '[1377年]',
+        translated: true,
+        locator: '馆藏书目Publication字段',
+      },
+    ],
+  },
+  {
+    id: 'voyager-golden-record',
+    title: EDITORIAL['voyager-golden-record.title'],
+    date: '1977年发射',
+    location: '美国；太阳系探测任务',
+    category: '科学与自然',
+    summary: EDITORIAL['voyager-golden-record.summary'],
+    summarySources: [
+      {
+        title: 'NASA：Golden Record Contents',
+        url: 'https://science.nasa.gov/mission/voyager/golden-record-contents/',
+      },
+      {
+        title: 'NASA：Golden Record Cover',
+        url: 'https://science.nasa.gov/mission/voyager/golden-record-cover/',
+      },
+    ],
+    academicPapers: [],
+    references: [
+      {
+        title: 'NASA：Golden Record Contents',
+        url: 'https://science.nasa.gov/mission/voyager/golden-record-contents/',
+      },
+      {
+        title: 'NASA：Golden Record Cover',
+        url: 'https://science.nasa.gov/mission/voyager/golden-record-cover/',
+      },
+      {
+        title: 'NASA：Voyager mission',
+        url: 'https://science.nasa.gov/mission/voyager/',
+      },
+    ],
+    perspectives: [
+      {
+        id: 'voyager-golden-record-0',
+        role: 'NASA对编选过程的说明',
+        title: EDITORIAL['voyager-golden-record.view.0.title'],
+        description: EDITORIAL['voyager-golden-record.view.0.description'],
+        source: 'NASA：Golden Record Contents',
+        sourceType: '后世研究',
+        sourceUrl: 'https://science.nasa.gov/mission/voyager/golden-record-contents/',
+        original: 'selected for NASA by a committee',
+        quote: '由一个委员会为NASA编选',
+        translated: true,
+        locator: 'Golden Record Contents，编选段',
+      },
+      {
+        id: 'voyager-golden-record-1',
+        role: 'NASA对唱片封套图解的说明',
+        title: EDITORIAL['voyager-golden-record.view.1.title'],
+        description: EDITORIAL['voyager-golden-record.view.1.description'],
+        source: 'NASA：Golden Record Cover',
+        sourceType: '后世研究',
+        sourceUrl: 'https://science.nasa.gov/mission/voyager/golden-record-cover/',
+        original: 'fundamental time scale',
+        quote: '基本时间尺度',
+        translated: true,
+        locator: 'Golden Record Cover，氢原子图示段',
+      },
+      {
+        id: 'voyager-golden-record-2',
+        role: 'NASA任务史',
+        title: EDITORIAL['voyager-golden-record.view.2.title'],
+        description: EDITORIAL['voyager-golden-record.view.2.description'],
+        source: 'NASA：Voyager mission',
+        sourceType: '后世研究',
+        sourceUrl: 'https://science.nasa.gov/mission/voyager/',
+        original: 'Voyager 1 and Voyager 2',
+        quote: '旅行者1号与旅行者2号',
+        translated: true,
+        locator: 'Voyager任务概览',
+      },
+    ],
+  },
+];

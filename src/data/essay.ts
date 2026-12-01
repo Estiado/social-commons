@@ -1,3 +1,4 @@
+import { DECEMBER_ESSAYS } from './knowledge/december.ts';
 import { NOV18_ESSAYS } from './knowledge/november18.ts';
 import { CHOICE_ESSAYS } from './essay/choiceAndLabels.ts';
 import { ATTENTION_ESSAYS } from './essay/attentionAndSystems.ts';
@@ -13,6 +14,7 @@ import { NOVEMBER_ESSAYS } from './knowledge/november.ts';
 // 内置概念目录。读者素材在本浏览器保存，站方示例独立维护于 essayExamples.ts。
 
 export const ESSAY_MATERIALS: IEssayMaterial[] = [
+  ...DECEMBER_ESSAYS,
   ...NOV18_ESSAYS,
   ...NOVEMBER_ESSAYS,
   ...CHOICE_ESSAYS,

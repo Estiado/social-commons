@@ -1270,3 +1270,37 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* Keep the directory's reading controls within the paper on shorter desktop windows. */
+.book-category-note {
+  color: var(--paper-muted);
+  font-size: var(--book-index-meta-size);
+  line-height: 1.6;
+  margin: 0 0 8px;
+}
+.book-back-link {
+  width: fit-content;
+}
+.book-browse-all {
+  gap: 0.3em;
+}
+@media (min-width: 1000px) and (min-height: 700px) and (max-height: 900px) {
+  .book-index-stage {
+    padding-top: 14px;
+    gap: 4px;
+  }
+  .book-result-count {
+    margin-block: 12px 6px;
+  }
+  .book-category-list button {
+    min-height: 48px;
+    padding-block: 10px;
+    font-size: 19px;
+  }
+  .book-browse-all {
+    margin-top: 4px;
+  }
+  .book-pagination {
+    margin-top: 8px;
+  }
+}

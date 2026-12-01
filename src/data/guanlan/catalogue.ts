@@ -1,3 +1,4 @@
+import { DECEMBER_EVENTS } from './decemberSummaries.ts';
 import { NOV18_EVENTS } from './november18Summaries.ts';
 import { EDITORIAL } from '../../../.artifacts/editorial/guanlan/catalogue.ts';
 import type { GuanlanEventSummary } from './types';
@@ -5,13 +6,14 @@ import type { GuanlanEventSummary } from './types';
 /** Lightweight entry points; event bodies are requested only on their own pages. */
 export const GUANLAN_EVENTS: GuanlanEventSummary[] = [
   ...NOV18_EVENTS,
+  ...DECEMBER_EVENTS,
   {
     id: 'cop31-november-2026',
     title: EDITORIAL['GUANLAN_EVENTS.cop31-november-2026.title'],
     summary: EDITORIAL['GUANLAN_EVENTS.cop31-november-2026.summary'],
     question: EDITORIAL['GUANLAN_EVENTS.cop31-november-2026.question'],
-    sortDate: '2026-11-09',
-    dateLabel: 'COP31 开幕日：2026年11月9日；按截至当日资料整理',
+    sortDate: '2026-11-24',
+    dateLabel: '2026年11月22日闭幕；23—24日会后材料',
     topicIds: ['ecology-future', 'international-global', 'philosophy-thinking'],
     keywords: ['COP31', '安塔利亚', '哥白尼', '气温距平', '气候适应', '气候融资'],
     sourceNames: [

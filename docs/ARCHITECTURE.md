@@ -1,5 +1,12 @@
 # 架构与数据边界
 
+## 2026-12-01 正式首页与增补边界
+
+正式首页入口仍为`BookContents`，`BookTypeField`按需创建`typeFieldScene`。`typeCameraMotion`提供48秒闭合镜头与平滑指针、稀疏起伏；`typeCameraClearance`仅在布局变化时计算完整镜头范围的标题安全升幅。运行每帧不写React state，几何/阴影仅在有形变时上传；`data-overlay-open`与`inert`分别表示工具弹窗与导航事务，场景观察并暂停。静态回退保留透明度，手机图片选择按断点，主页工具继续可用。`homeArrival`捕获透明场景并沿用同色纸面，正文与私人路由不参与GL场景。
+
+本轮新稿在各领域`december`模块，长读每篇单独导入自己的`update*.ts`，不为新章一次加载所有正文。`appendStoryUpdate`只组合公开新章节、书签、来源与最近进展，不改写私人快照。日期与来源范围详见`CONTENT_UPDATE_2026-12-01.md`。
+
+
 2026-11-18正式外壳改为`src/features/book/BookLayout.tsx`，首页`BookContents`、栏目`BookCatalogue`，正文和私人路由继续使用原页面。日新/群鉴的`?view=paths`进入原串联阅读页。旧`components/Layout.tsx`及活字组件不是当前应用入口；书页不携带试行站的API隔离与禁用Supabase开关。维护边界见[正式整合记录](BOOK_PRODUCTION_2026-11-18.md)。
 
 已确认的受众、产品定位与约束见根目录[PRODUCT.md](../PRODUCT.md)。Impeccable流程默认保存在`.impeccable/config.json`，它属于开发流程配置，不是页面实现；记录为暂停的待办不能自动实施。

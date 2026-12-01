@@ -1,3 +1,5 @@
+import { appendStoryUpdate } from './appendUpdate.ts';
+import { UPDATE } from './updateAiEnergy.ts';
 import { EDITORIAL, paragraphCopy } from '../../../.artifacts/editorial/world/aiEnergy.ts';
 import type { WorldStory } from './types';
 import { WORLD_STORIES } from './catalogue.ts';
@@ -203,4 +205,4 @@ const story: WorldStory = {
     relatedEventIds: ['ai-at-work', 'global-risk-2026', 'short-drama-overseas'],
   },
 };
-export default story;
+export default appendStoryUpdate(story, UPDATE);

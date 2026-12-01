@@ -23,6 +23,7 @@ export function Layout() {
   const main = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const searchActive = useRef(false);
   const [briefOpen, setBriefOpen] = useState(true);
   const [tourOpen, setTourOpen] = useState(() => {
     try {
@@ -39,6 +40,7 @@ export function Layout() {
   const changeSearch = useCallback((open: boolean) => {
     if (open) opener.current = document.activeElement as HTMLElement | null;
     setMenuOpen(false);
+    searchActive.current = open;
     setSearchOpen(open);
     if (!open) requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
   }, []);
@@ -53,18 +55,23 @@ export function Layout() {
         event.preventDefault();
         changeSearch(true);
       }
-      if (event.key === 'Escape') setMenuOpen(false);
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        if (searchActive.current) changeSearch(false);
+      }
     };
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
   }, [briefOpen, tourOpen, changeSearch]);
   const openBrief = () => {
+    searchActive.current = false;
     setSearchOpen(false);
     setTourOpen(false);
     setMenuOpen(false);
     setBriefOpen(true);
   };
   const openTour = () => {
+    searchActive.current = false;
     setSearchOpen(false);
     setBriefOpen(false);
     setMenuOpen(false);
@@ -154,6 +161,7 @@ export function Layout() {
           ref={main}
           id="main-content"
           data-book-path={location.pathname}
+          data-overlay-open={searchOpen || briefOpen || tourOpen}
           tabIndex={-1}
           className={
             home ? 'book-home-main' : catalogue ? 'book-catalogue-main' : 'book-reading-main'
@@ -178,12 +186,12 @@ export function Layout() {
           <div>
             {home && (
               <a
-                href="https://commons.wikimedia.org/wiki/File:NLC892-312002092935-327932_千字文_清道光二十六年刻本.pdf"
+                href="/type-study/licenses/MATERIALS.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-no-book-turn
               >
-                纸面出处
+                活字与长城出处
               </a>
             )}
             <button onClick={openBrief} type="button" data-tour="book-briefing">

@@ -3,18 +3,24 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { advanceLift, TYPE_MOTION } from './typeMotion';
 import { boundaryAt } from './typeBoundary';
 import { edgeResponse } from './typeFieldEdge';
+import { typeClearanceLimits } from './typeCameraClearance';
+import { TYPE_CRUISE, typeCameraPose, followTypePointer, idleTypeLift } from './typeCameraMotion';
 import { blendTypeIntoPaper, createPaperUniforms } from './typePaperMaterial';
 
 export interface TypeFieldScene {
+  capture(): HTMLCanvasElement;
   pause(): void;
   resume(): void;
   point(x: number, y: number): void;
   leave(): void;
   dispose(): void;
   inspect(): {
+    motion: { time: number; frames: number; camera: number[]; pointer: number[] };
     count: number;
     active: number;
     visible: number;
+    minLiftLimit: number;
+    zeroLiftCount: number;
     edgeActive: number;
     maxEdgeLift: number;
     edgeSamples: Array<{ index: number; x: number; y: number; lift: number; limit: number }>;
@@ -35,13 +41,6 @@ export async function createTypeFieldScene(
   camera.position.set(0, 9, 11);
   camera.lookAt(0, 0, 4);
   const resources: Array<{ dispose(): void }> = [];
-  const context = canvas.getContext('webgl2', {
-    antialias: true,
-    alpha: true,
-    powerPreference: 'high-performance',
-  });
-  if (!context) throw new Error('WebGL 2 unavailable');
-  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true });
   const loader = new THREE.TextureLoader();
   const results = await Promise.allSettled([
     loader.loadAsync('/type-study/materials/wood-matte.webp'),
@@ -51,15 +50,23 @@ export async function createTypeFieldScene(
   ]);
   if (!active() || results.some((r) => r.status === 'rejected')) {
     for (const r of results) if (r.status === 'fulfilled') r.value.dispose();
-    renderer.dispose();
+
     throw new Error('Type field material unavailable');
   }
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance',
+  });
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.35));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   resources.push(renderer);
@@ -120,11 +127,11 @@ export async function createTypeFieldScene(
   const visibleIndices: number[] = [];
   const limits = new Float32Array(count),
     depths = new Float32Array(count);
-  const projected = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
   const lifts = new Float32Array(count),
     base = new Float32Array(count),
     targets = new Float32Array(count);
   const dummy = new THREE.Object3D();
+  const drawnLifts = new Float32Array(count);
   const color = new THREE.Color();
   // A few resting high sorts preserve the supplied composition; movement never scales their bodies.
   for (const [c, r, h] of [
@@ -159,6 +166,7 @@ export async function createTypeFieldScene(
       dummy.position.y = 0.007 + lifts[i];
       dummy.updateMatrix();
       faces.setMatrixAt(slot, dummy.matrix);
+      drawnLifts[i] = lifts[i];
     }
     bodies.instanceMatrix.needsUpdate = faces.instanceMatrix.needsUpdate = true;
   }
@@ -182,7 +190,8 @@ export async function createTypeFieldScene(
   const sun = new THREE.DirectionalLight('#f0d4ad', 2.6);
   sun.position.set(-12, 24, 12);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const shadowSize = innerWidth <= 700 ? 1024 : 1536;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   sun.shadow.camera.left = -28;
   sun.shadow.camera.right = 28;
   sun.shadow.camera.top = 24;
@@ -198,10 +207,25 @@ export async function createTypeFieldScene(
     paused = false,
     visible = true,
     disposed = false;
+  let sceneTime = 0,
+    drawnFrames = 0;
+  let pointer: { x: number; y: number } | undefined;
+  const gaze = new THREE.Vector2(),
+    gazeTarget = new THREE.Vector2();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  function draw() {
-    updateMatrices();
+  function setCamera(time: number, x = 0, y = 0) {
+    const pose = typeCameraPose(time, x, y);
+    camera.position.set(...pose.position);
+    camera.lookAt(...pose.target);
+    camera.updateMatrixWorld();
+  }
+  function draw(updateGeometry = true) {
+    if (updateGeometry) {
+      updateMatrices();
+      renderer.shadowMap.needsUpdate = true;
+    }
     renderer.render(scene, camera);
+    drawnFrames++;
   }
   function stop() {
     cancelAnimationFrame(frame);
@@ -211,41 +235,64 @@ export async function createTypeFieldScene(
   function tick(time: number) {
     frame = 0;
     if (disposed || paused || !visible || document.hidden || reduced.matches) return;
-    const dt = last ? Math.min(0.05, (time - last) / 1000) : 1 / 60;
-    last = time;
-    let changing = false;
-    for (let i = 0; i < count; i++) {
-      const next = advanceLift(lifts[i], targets[i], dt);
-      if (Math.abs(next - targets[i]) > 0.001) changing = true;
-      lifts[i] = next;
+    if (last && time - last < 1000 / TYPE_CRUISE.fps - 1) {
+      frame = requestAnimationFrame(tick);
+      return;
     }
-    draw();
-    if (changing) frame = requestAnimationFrame(tick);
-    else last = 0;
+    const dt = last ? Math.min(0.1, (time - last) / 1000) : 1 / TYPE_CRUISE.fps;
+    last = time;
+    sceneTime += dt;
+    gaze.x = followTypePointer(gaze.x, gazeTarget.x, dt);
+    gaze.y = followTypePointer(gaze.y, gazeTarget.y, dt);
+    setCamera(sceneTime, gaze.x, gaze.y);
+    let underPointer = false;
+    if (pointer && pointer.y >= 0 && pointer.y <= 1) {
+      raycaster.setFromCamera(new THREE.Vector2(pointer.x * 2 - 1, 1 - pointer.y * 2), camera);
+      underPointer = !!raycaster.ray.intersectPlane(plane, hit);
+    }
+    let changed = false;
+    for (const i of visibleIndices) {
+      const p = position(i);
+      const influence = underPointer
+        ? Math.max(0, 1 - Math.hypot(p.x - hit.x, p.z - hit.z) / TYPE_MOTION.radius)
+        : 0;
+      targets[i] = Math.min(
+        limits[i],
+        Math.max(
+          base[i] + idleTypeLift(i, sceneTime, limits[i]),
+          Math.pow(influence, 1.5) * limits[i],
+        ),
+      );
+      lifts[i] = advanceLift(lifts[i], targets[i], Math.min(0.05, dt));
+      if (Math.abs(lifts[i] - drawnLifts[i]) > 0.0005) changed = true;
+    }
+    draw(changed);
+    frame = requestAnimationFrame(tick);
   }
   function resume() {
     if (!disposed && !frame && !paused && visible && !document.hidden && !reduced.matches)
       frame = requestAnimationFrame(tick);
   }
   function leave() {
+    pointer = undefined;
+    gazeTarget.set(0, 0);
     targets.set(base);
     resume();
   }
   function point(x: number, y: number) {
     if (disposed || paused || reduced.matches) return;
-    raycaster.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), camera);
-    if (!raycaster.ray.intersectPlane(plane, hit)) return;
-    for (let i = 0; i < count; i++) {
-      const p = position(i),
-        distance = Math.hypot(p.x - hit.x, p.z - hit.z);
-      const influence = limits[i] ? Math.max(0, 1 - distance / TYPE_MOTION.radius) : 0;
-      targets[i] = Math.max(base[i], Math.pow(influence, 1.5) * limits[i]);
-    }
+    pointer = { x, y };
+    gazeTarget.set(Math.max(-1, Math.min(1, x * 2 - 1)), Math.max(-1, Math.min(1, y * 2 - 1)));
     resume();
   }
   function preference() {
     stop();
     if (reduced.matches) {
+      sceneTime = 0;
+      pointer = undefined;
+      gaze.set(0, 0);
+      gazeTarget.set(0, 0);
+      setCamera(0);
       lifts.set(base);
       targets.set(base);
       draw();
@@ -258,7 +305,8 @@ export async function createTypeFieldScene(
     camera.aspect = rect.width / Math.max(1, rect.height);
     camera.fov = innerWidth <= 700 ? 61 : 47;
     camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
+    // Membership is anchored to the neutral camera; cruising never pops sorts in or out.
+    setCamera(0);
     const paperRect = canvas.closest('.book-contents')!.getBoundingClientRect();
     paperUniforms.uPaperFrame.value.set(
       rect.top - paperRect.top,
@@ -277,7 +325,6 @@ export async function createTypeFieldScene(
       const depth = (y - boundaryAt(x)) / rowHeight;
       const response = edgeResponse(depth);
       depths[i] = depth;
-      projected[i] = { x, y };
       limits[i] = response.maxLift;
       base[i] = response.visible ? Math.min(restPose[i], limits[i] * 0.55) : 0;
       targets[i] = lifts[i] = base[i];
@@ -294,13 +341,33 @@ export async function createTypeFieldScene(
       dummy.updateMatrix();
       ground.setMatrixAt(slot, dummy.matrix);
     }
+    const boxes = [
+      ...canvas
+        .closest('.book-contents')!
+        .querySelectorAll<HTMLElement>('.book-masthead, .book-contents-nav'),
+    ].map((node) => ({
+      left: paperRect.left + node.offsetLeft,
+      right: paperRect.left + node.offsetLeft + node.offsetWidth,
+      bottom: paperRect.top + node.offsetTop + node.offsetHeight,
+    }));
+    const safeLimits = typeClearanceLimits(
+      camera,
+      visibleIndices.map((i) => ({ ...position(i), limit: limits[i] })),
+      { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+      boxes.filter((box) => box.bottom > rect.top),
+    );
+    visibleIndices.forEach((i, slot) => {
+      limits[i] = safeLimits[slot];
+      base[i] = Math.min(restPose[i], limits[i] * 0.55);
+      targets[i] = lifts[i] = base[i];
+    });
     bodies.count = faces.count = ground.count = visibleIndices.length;
     paperAttribute.needsUpdate =
       tileAttribute.needsUpdate =
       ground.instanceMatrix.needsUpdate =
         true;
     if (bodies.instanceColor) bodies.instanceColor.needsUpdate = true;
-
+    if (!reduced.matches) setCamera(sceneTime, gaze.x, gaze.y);
     draw();
   }
   const resize = new ResizeObserver(relayout);
@@ -313,14 +380,25 @@ export async function createTypeFieldScene(
   });
   intersection.observe(canvas);
   const visibility = () => {
-    if (document.hidden) stop();
-    else resume();
+    if (document.hidden) {
+      pointer = undefined;
+      gazeTarget.set(0, 0);
+      stop();
+    } else resume();
   };
   document.addEventListener('visibilitychange', visibility);
   reduced.addEventListener('change', preference);
   updateMatrices();
   draw();
   return {
+    capture() {
+      draw();
+      const copy = document.createElement('canvas');
+      copy.width = canvas.width;
+      copy.height = canvas.height;
+      copy.getContext('2d')!.drawImage(canvas, 0, 0);
+      return copy;
+    },
     pause() {
       paused = true;
       stop();
@@ -333,9 +411,17 @@ export async function createTypeFieldScene(
     leave,
     inspect() {
       return {
+        motion: {
+          time: sceneTime,
+          frames: drawnFrames,
+          camera: camera.position.toArray(),
+          pointer: gaze.toArray(),
+        },
         count,
         active: visibleIndices.filter((i) => Math.abs(lifts[i] - base[i]) > 0.005).length,
         visible: visibleIndices.length,
+        minLiftLimit: Math.min(...visibleIndices.map((i) => limits[i])),
+        zeroLiftCount: visibleIndices.filter((i) => limits[i] <= 0).length,
         edgeActive: visibleIndices.filter(
           (i) => depths[i] < 1 && Math.abs(lifts[i] - base[i]) > 0.005,
         ).length,
@@ -344,15 +430,19 @@ export async function createTypeFieldScene(
           ...visibleIndices.filter((i) => depths[i] < 1).map((i) => lifts[i] - base[i]),
         ),
         edgeSamples: visibleIndices
-          .filter(
-            (i) =>
-              depths[i] < 1 &&
-              projected[i].x >= 0 &&
-              projected[i].x <= 1 &&
-              projected[i].y >= 0 &&
-              projected[i].y <= 1,
-          )
-          .map((i) => ({ index: i, ...projected[i], lift: lifts[i] - base[i], limit: limits[i] })),
+          .filter((i) => depths[i] < 1)
+          .map((i) => {
+            const p = position(i),
+              live = new THREE.Vector3(p.x, base[i], p.z).project(camera);
+            return {
+              index: i,
+              x: (live.x + 1) / 2,
+              y: (1 - live.y) / 2,
+              lift: lifts[i] - base[i],
+              limit: limits[i],
+            };
+          })
+          .filter((entry) => entry.x >= 0 && entry.x <= 1 && entry.y >= 0 && entry.y <= 1),
         maxLift: Math.max(...lifts),
         paused,
         framePending: !!frame,

@@ -7,7 +7,7 @@ const event: GuanlanEvent = {
   recap: {
     title: EDITORIAL['recap.title'],
     paragraphs: paragraphCopy('recap.paragraphs'),
-    sourceIds: ['c3s', 'unfccc', 'xinhua'],
+    sourceIds: ['december-closing', 'december-xinhua'],
   },
   background: {
     title: EDITORIAL['background.title'],
@@ -45,6 +45,30 @@ const event: GuanlanEvent = {
     },
   ],
   sources: [
+    {
+      id: 'december-closing',
+      title: 'COP31会议闭幕更新',
+      author: 'UNFCCC',
+      publication: 'UNFCCC',
+      date: '2026-11-23',
+      kind: '自述',
+      url: 'https://unfccc.int/es/node/630981',
+      description: EDITORIAL['sources.december-closing.description'],
+      digest: paragraphCopy('sources.december-closing.digest'),
+      importMode: 'paste',
+    },
+    {
+      id: 'december-xinhua',
+      title: '国际观察丨COP31落下帷幕 气候多边主义承压前行',
+      author: '新华社',
+      publication: '新华社',
+      date: '2026-11-24',
+      kind: '报道',
+      url: 'https://www.news.cn/20261124/9736ad1a97b44f1ea67e2bf80a8bcbdf/c.html',
+      description: EDITORIAL['sources.december-xinhua.description'],
+      digest: paragraphCopy('sources.december-xinhua.digest'),
+      importMode: 'paste',
+    },
     {
       id: 'c3s',
       title: 'Surface air temperature for October 2026',

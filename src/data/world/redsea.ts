@@ -1,3 +1,5 @@
+import { appendStoryUpdate } from './appendUpdate.ts';
+import { UPDATE } from './updateRedsea.ts';
 import { EDITORIAL } from '../../../.artifacts/editorial/world/redsea.ts';
 import type { WorldStory } from './types';
 import { WORLD_STORIES } from './catalogue.ts';
@@ -302,4 +304,4 @@ const story: WorldStory = {
     relatedEventIds: ['global-risk-2026'],
   },
 };
-export default story;
+export default appendStoryUpdate(story, UPDATE);
