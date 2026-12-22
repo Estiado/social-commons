@@ -1522,50 +1522,50 @@ body.is-front-mode .front-col-center {
     font: 700 min(1.4375rem, 6.15vw)/1.3 var(--font-display);
     letter-spacing: .055em;
   }
-  /* 手机端刊头教学周：无边框钟表表盘雕版艺术数字，自然下探压过刊头横线 */
+  /* 手机端刊头教学周：无边框钟表表盘雕版艺术数字，大胆下探跨压刊头横线 */
   .masthead .top-week-mark {
     display: inline-flex;
     align-items: baseline;
     line-height: 1;
     position: relative;
     z-index: 34;
-    margin: -10px 0 -24px 6px;
-    transform: translateY(11px);
+    margin: -14px 0 -32px 8px;
+    transform: translateY(15px);
     pointer-events: none;
     user-select: none;
   }
   .masthead .top-week-mark .week-kicker,
   .masthead .top-week-mark .week-unit {
     font-family: var(--font-serif);
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
     letter-spacing: 0.08em;
-    text-shadow: 0 0 6px var(--paper), 0 0 2px var(--paper);
+    text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper);
   }
   .masthead .top-week-mark .week-kicker {
-    transform: translateY(-11px);
-    margin-right: 1px;
+    transform: translateY(-18px);
+    margin-right: 2px;
   }
   .masthead .top-week-mark .week-unit {
     transform: translateY(-2px);
-    margin-left: 2px;
+    margin-left: 4px;
   }
   .masthead .top-week-mark .week-num {
     font-family: "Bodoni MT", "Didot", "Baskerville", "Palatino Linotype", "Georgia", "Times New Roman", serif;
     font-style: italic;
     font-weight: 700;
-    font-size: clamp(32px, 8.8vw, 40px);
-    line-height: 0.78;
+    font-size: clamp(42px, 11.5vw, 52px);
+    line-height: 0.74;
     letter-spacing: -0.055em;
-    color: var(--seal);
-    padding-right: 2px;
+    color: #9E231B;
+    padding-right: 4px;
     text-shadow:
-      0 0 7px var(--paper),
-      0 0 3px var(--paper),
-      1.5px 2px 0 rgba(245, 242, 235, 0.96),
-      2px 6px 12px rgba(26, 26, 24, 0.14),
-      0 2px 5px rgba(139, 38, 32, 0.16);
+      0 0 9px var(--paper),
+      0 0 4px var(--paper),
+      2px 2.5px 0 rgba(245, 242, 235, 0.98),
+      3px 8px 15px rgba(26, 26, 24, 0.19),
+      0 3px 7px rgba(158, 35, 27, 0.22);
   }
   .topbar, .bottombar {
     background: var(--paper-glass);
@@ -1988,7 +1988,7 @@ body.is-front-mode .front-col-center {
   :root { --gutter: 16px; --headline: 1.6875rem; }
   .masthead strong { font-size: 1.125rem; }
   .masthead > span:not(.top-week-mark) { font-size: .75rem; }
-  .masthead .top-week-mark .week-num { font-size: 30px; }
+  .masthead .top-week-mark .week-num { font-size: 38px; }
   .f-lead-title { font-size: 2.125rem; }
   .bottombar .bottom-group:last-child > span:first-child { display: none; }
 }
