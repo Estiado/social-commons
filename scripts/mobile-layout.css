@@ -1504,6 +1504,9 @@ body.is-front-mode .front-col-center {
     padding-inline: max(var(--gutter), calc((100vw - var(--measure)) / 2 + var(--gutter)));
   }
   .masthead {
+    position: relative;
+    z-index: 32;
+    overflow: visible;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -1518,6 +1521,51 @@ body.is-front-mode .front-col-center {
     color: var(--ink);
     font: 700 min(1.4375rem, 6.15vw)/1.3 var(--font-display);
     letter-spacing: .055em;
+  }
+  /* 手机端刊头教学周：无边框钟表表盘雕版艺术数字，自然下探压过刊头横线 */
+  .masthead .top-week-mark {
+    display: inline-flex;
+    align-items: baseline;
+    line-height: 1;
+    position: relative;
+    z-index: 34;
+    margin: -10px 0 -24px 6px;
+    transform: translateY(11px);
+    pointer-events: none;
+    user-select: none;
+  }
+  .masthead .top-week-mark .week-kicker,
+  .masthead .top-week-mark .week-unit {
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 6px var(--paper), 0 0 2px var(--paper);
+  }
+  .masthead .top-week-mark .week-kicker {
+    transform: translateY(-11px);
+    margin-right: 1px;
+  }
+  .masthead .top-week-mark .week-unit {
+    transform: translateY(-2px);
+    margin-left: 2px;
+  }
+  .masthead .top-week-mark .week-num {
+    font-family: "Bodoni MT", "Didot", "Baskerville", "Palatino Linotype", "Georgia", "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(32px, 8.8vw, 40px);
+    line-height: 0.78;
+    letter-spacing: -0.055em;
+    color: var(--seal);
+    padding-right: 2px;
+    text-shadow:
+      0 0 7px var(--paper),
+      0 0 3px var(--paper),
+      1.5px 2px 0 rgba(245, 242, 235, 0.96),
+      2px 6px 12px rgba(26, 26, 24, 0.14),
+      0 2px 5px rgba(139, 38, 32, 0.16);
   }
   .topbar, .bottombar {
     background: var(--paper-glass);
@@ -1939,7 +1987,8 @@ body.is-front-mode .front-col-center {
 @media (max-width: 374px) {
   :root { --gutter: 16px; --headline: 1.6875rem; }
   .masthead strong { font-size: 1.125rem; }
-  .masthead span { font-size: .75rem; }
+  .masthead > span:not(.top-week-mark) { font-size: .75rem; }
+  .masthead .top-week-mark .week-num { font-size: 30px; }
   .f-lead-title { font-size: 2.125rem; }
   .bottombar .bottom-group:last-child > span:first-child { display: none; }
 }

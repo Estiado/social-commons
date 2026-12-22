@@ -172,8 +172,7 @@ function getFrontBySec(sec) {
     return (idxMap.get(a.id) ?? 0) - (idxMap.get(b.id) ?? 0);
   });
 }
-function formatMastheadDate() {
-  if (store.termWeekLabel) return String(store.termWeekLabel);
+function getTeachingWeekNum() {
   // 以 2026-12-21（周一）为第 17 周起点，每周一自动递增（本周第17周，下周第18周）
   const anchorStr = store.termWeekAnchor || '2026-12-21';
   const baseWeek = Number.isFinite(Number(store.termWeekBase)) ? Number(store.termWeekBase) : 17;
@@ -182,8 +181,17 @@ function formatMastheadDate() {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const diffDays = Math.floor((today.getTime() - anchor.getTime()) / 86400000);
-  const weekNum = Math.max(1, baseWeek + Math.floor(diffDays / 7));
-  return `第${weekNum}周`;
+  return Math.max(1, baseWeek + Math.floor(diffDays / 7));
+}
+function formatMastheadDate() {
+  if (store.termWeekLabel) return String(store.termWeekLabel);
+  return `第${getTeachingWeekNum()}周`;
+}
+function renderWeekMark(labelStr) {
+  const txt = String(labelStr || formatMastheadDate()).trim();
+  const m = txt.match(/^(第)\s*(\d+)\s*(周)$/);
+  if (!m) return `<span class="top-date">${esc(txt)}</span>`;
+  return `<span class="top-date top-week-mark" aria-label="${esc(txt)}"><span class="week-kicker">${m[1]}</span><span class="week-num">${m[2]}</span><span class="week-unit">${m[3]}</span></span>`;
 }
 const PROMPT_RE = /^(?:\*\*)?【(?:原题|题目|作文题|真题题干)】(?:\*\*)?\s*/;
 const ANALYSIS_RE = /^(?:\*\*)?【(?:审题解析|题解|解析|审题)】(?:\*\*)?\s*/;
@@ -460,7 +468,7 @@ function renderTopbar(todayStr) {
     ${isFront && narrow.matches ? `
       <div class="masthead">
         <strong>教室电子报</strong>
-        <span>${esc(todayStr)}</span>
+        ${renderWeekMark(todayStr)}
       </div>` : ''}
     <header class="topbar">
       <nav class="topbar-left" aria-label="报纸栏目">
@@ -482,7 +490,7 @@ function renderTopbar(todayStr) {
         ${state.mode === 'read' ? '<button class="top-btn dev-only" id="btn-edit-top">编辑本篇</button>' : ''}
         <button class="top-btn dev-only" id="btn-new-page">+ 另起一页</button>
         <button class="top-btn dev-only" id="btn-export-offline" style="border-color:var(--seal);color:var(--seal);">导出本期离线报</button>
-        <span class="top-date">${todayStr}</span>
+        ${renderWeekMark(todayStr)}
       </div>
     </header>`;
 }
