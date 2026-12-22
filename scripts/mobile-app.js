@@ -173,11 +173,17 @@ function getFrontBySec(sec) {
   });
 }
 function formatMastheadDate() {
-  const raw = store.exportedAt || store.updatedAt;
-  const d = raw ? new Date(raw) : new Date();
-  const safe = Number.isNaN(d.getTime()) ? new Date() : d;
-  const weeks = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-  return `${safe.getFullYear()}年${safe.getMonth() + 1}月${safe.getDate()}日 · ${weeks[safe.getDay()]}`;
+  if (store.termWeekLabel) return String(store.termWeekLabel);
+  // 以 2026-12-21（周一）为第 17 周起点，每周一自动递增（本周第17周，下周第18周）
+  const anchorStr = store.termWeekAnchor || '2026-12-21';
+  const baseWeek = Number.isFinite(Number(store.termWeekBase)) ? Number(store.termWeekBase) : 17;
+  const parts = String(anchorStr).split('-').map(Number);
+  const anchor = new Date(parts[0] || 2026, (parts[1] || 12) - 1, parts[2] || 21);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.floor((today.getTime() - anchor.getTime()) / 86400000);
+  const weekNum = Math.max(1, baseWeek + Math.floor(diffDays / 7));
+  return `第${weekNum}周`;
 }
 const PROMPT_RE = /^(?:\*\*)?【(?:原题|题目|作文题|真题题干)】(?:\*\*)?\s*/;
 const ANALYSIS_RE = /^(?:\*\*)?【(?:审题解析|题解|解析|审题)】(?:\*\*)?\s*/;
@@ -453,7 +459,7 @@ function renderTopbar(todayStr) {
   return `
     ${isFront && narrow.matches ? `
       <div class="masthead">
-        <strong>高三教室电子报</strong>
+        <strong>教室电子报</strong>
         <span>${esc(todayStr)}</span>
       </div>` : ''}
     <header class="topbar">
@@ -781,7 +787,7 @@ function render() {
 
         <footer class="bottombar">
           ${rotates ? '<div class="front-auto-bar" id="front-auto-bar" aria-hidden="true"></div>' : ''}
-          <div class="bottom-group front-issue"><span>高三教室电子报 · ${esc(store.weekId || '第 1 期')} · 共 ${(store.articles || []).length} 篇${maxCycle > 1 ? ` · 第 ${(state.frontTick % maxCycle) + 1}/${maxCycle} 组` : ''}</span></div>
+          <div class="bottom-group front-issue"><span>教室电子报 · 共 ${(store.articles || []).length} 篇${maxCycle > 1 ? ` · 第 ${(state.frontTick % maxCycle) + 1}/${maxCycle} 组` : ''}</span></div>
           <div class="bottom-group">
             <span>字号：</span>
             <button class="b-btn ${state.size === 'sm' ? 'is-active' : ''}" data-size="sm">小</button>
