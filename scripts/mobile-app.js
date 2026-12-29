@@ -30,6 +30,7 @@ const state = {
   frontTick: 0,
   frontAutoSec: 45,
   phonePaused: false,
+  forceNormalFront: false,
 };
 let frontFadingIn = false;
 let viewCleanups = [];
@@ -461,6 +462,89 @@ function openEditor(art) {
   };
 }
 
+function getSpecialBroadsheet() {
+  return (store.articles || []).find((a) => a && a.approved !== false && a.broadsheet) || null;
+}
+function isSpecialFrontActive(sp = getSpecialBroadsheet()) {
+  if (!sp || !sp.broadsheet) return false;
+  const until = String(sp.specialFrontUntil || '2027-01-05');
+  const m = until.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const endTs = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999).getTime();
+  return Date.now() <= endTs;
+}
+function renderMobileBroadsheet(main, art, { isFrontTakeover = false } = {}) {
+  const bs = art.broadsheet;
+  const mh = bs.masthead || {};
+  const sections = bs.sections || [];
+  const renderCase = (c) => `
+    <article class="bs-case ${c.tone === 'literary' ? 'is-literary' : ''}">
+      ${c.no || c.tag ? `<div class="bs-case-head">${c.no ? `<span class="bs-case-no">${esc(c.no)}</span>` : ''}${c.tag ? `<span class="bs-case-tag">${esc(c.tag)}</span>` : ''}</div>` : ''}
+      ${c.question ? `<p class="bs-case-question">${rich(c.question)}</p>` : ''}
+      <div class="bs-case-leads">${(c.leads || []).map((p) => `<p class="bs-lead-p">${rich(p)}</p>`).join('')}</div>
+      ${c.notes && c.notes.length ? `<aside class="bs-case-aside">${c.notes.map((n) => `<p class="bs-aside-p">${rich(n)}</p>`).join('')}</aside>` : ''}
+    </article>`;
+  const renderSec = (sec) => {
+    if (sec.layout === 'cases') {
+      return `<section class="bs-section" id="${esc(sec.id)}">
+        <header class="bs-sec-head"><div class="bs-sec-title-group"><span class="bs-sec-num">${esc(sec.num)}</span><h2 class="bs-sec-title">${esc(sec.title)}</h2></div>${sec.kicker ? `<div class="bs-sec-kicker">${esc(sec.kicker)}</div>` : ''}</header>
+        <div class="bs-cases-stack">${(sec.cases || []).map(renderCase).join('')}</div>
+      </section>`;
+    }
+    if (sec.layout === 'paired') {
+      return `<section class="bs-section" id="${esc(sec.id)}">
+        <header class="bs-sec-head"><div class="bs-sec-title-group"><span class="bs-sec-num">${esc(sec.num)}</span><h2 class="bs-sec-title">${esc(sec.title)}</h2></div>${sec.kicker ? `<div class="bs-sec-kicker">${esc(sec.kicker)}</div>` : ''}</header>
+        <div class="bs-paired-stack">
+          <div class="bs-paired-box"><h3 class="bs-paired-title">${esc(sec.left.title)}</h3>${(sec.left.paras || []).map((p) => `<p class="bs-lead-p">${rich(p)}</p>`).join('')}</div>
+          <div class="bs-paired-box"><h3 class="bs-paired-title">${esc(sec.right.title)}</h3>${(sec.right.paras || []).map((p) => `<p class="bs-lead-p">${rich(p)}</p>`).join('')}</div>
+        </div>
+      </section>`;
+    }
+    if (sec.layout === 'interlude') {
+      return `<section class="bs-interlude" id="${esc(sec.id)}">
+        <div class="bs-interlude-kicker">✦ ${esc(sec.title)} ✦</div>
+        <div class="bs-interlude-quotes">${(sec.quotes || []).map((q) => `<p class="bs-interlude-p">${rich(q)}</p>`).join('')}</div>
+      </section>`;
+    }
+    if (sec.layout === 'speech') {
+      const paras = sec.paras || [];
+      const first = paras[0] || '';
+      const dm = first.match(/^([\s\S])([\s\S]*)$/);
+      const firstHtml = dm ? `<p class="bs-speech-p is-first"><span class="bs-drop-cap">${esc(dm[1])}</span>${rich(dm[2])}</p>` : `<p class="bs-speech-p">${rich(first)}</p>`;
+      return `<section class="bs-speech" id="${esc(sec.id)}">
+        <header class="bs-speech-head"><div class="bs-speech-kicker">元旦附刊 · 岁末赠言</div><h2 class="bs-speech-title">${esc(sec.title)}</h2>${sec.subtitle ? `<div class="bs-speech-sub">${esc(sec.subtitle)}</div>` : ''}</header>
+        <div class="bs-speech-salutation">${(sec.salutation || []).map((s) => `<p>${esc(s)}</p>`).join('')}</div>
+        <div class="bs-speech-body">${firstHtml}${paras.slice(1).map((p) => `<p class="bs-speech-p">${rich(p)}</p>`).join('')}</div>
+        ${sec.closing ? `<div class="bs-speech-closing">${esc(sec.closing)}</div>` : ''}
+      </section>`;
+    }
+    return '';
+  };
+  const tocHtml = sections.map((s) => `<button type="button" class="bs-toc-btn" data-bs-scroll="${esc(s.id)}"><span class="bs-toc-num">${esc(s.num)}</span>${esc(s.title.replace(/？$/, ''))}</button>`).join('<span class="bs-toc-sep">·</span>');
+  main.innerHTML = `<div class="broadsheet-wall">
+    <header class="bs-masthead">
+      <div class="bs-mh-top"><span>${esc(mh.leftTag || '元旦增刊')}</span><span class="bs-mh-seal">${esc(mh.seal || art.specialBadge || '元旦特辑')}</span></div>
+      <h1 class="bs-mh-title">${esc(mh.title || art.title)}</h1>
+      ${mh.subtitle ? `<p class="bs-mh-sub">${esc(mh.subtitle)}</p>` : ''}
+      <div class="bs-mh-meta">${esc(mh.rightMeta || art.source || '')}</div>
+      <div class="bs-mh-bar">
+        <nav class="bs-toc">${tocHtml}</nav>
+        ${isFrontTakeover ? '<button type="button" class="bs-sw-trigger" id="btn-to-normal-front">常规头版 ↗</button>' : ''}
+      </div>
+    </header>
+    <div class="bs-body">${sections.map(renderSec).join('')}</div>
+    <footer class="bs-colophon"><span>高三教室电子报 · 2027 元旦特辑</span><span>案例：教语文的小苏老师 · 致辞：程乐松教授</span></footer>
+  </div>`;
+  const btnNorm = main.querySelector('#btn-to-normal-front');
+  if (btnNorm) btnNorm.onclick = () => { state.forceNormalFront = true; state.mode = 'front'; state.section = '头版'; render(); };
+  main.querySelectorAll('[data-bs-scroll]').forEach((btn) => {
+    btn.onclick = () => {
+      const target = main.querySelector('#' + btn.dataset.bsScroll);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
+}
+
 function renderTopbar(todayStr) {
   const isFront = state.mode === 'front';
   const isDir = state.mode === 'dir';
@@ -475,6 +559,7 @@ function renderTopbar(todayStr) {
         ${isFront || isDir ? `
           <button class="tab-link ${isFront ? 'is-active' : ''}" data-nav="front">头版</button>
           ${SECTIONS.map((s) => `<button class="tab-link ${isDir && state.section === s ? 'is-active' : ''}" data-nav="${s}">${s}</button>`).join('')}
+          ${getSpecialBroadsheet() ? '<button class="tab-link is-special-tab" data-nav="special">元旦</button>' : ''}
         ` : narrow.matches ? `
           <button class="tab-link" id="btn-back-dir">${chevron('prev')}${state.section}专版</button>
           <button class="tab-link" data-nav="front">头版</button>
@@ -693,6 +778,32 @@ function render() {
 
   // ==================== 1. 头版 ====================
   if (state.mode === 'front') {
+    const specialFront = getSpecialBroadsheet();
+    if (specialFront && isSpecialFrontActive(specialFront) && !state.forceNormalFront) {
+      document.body.className = 'size-' + state.size;
+      app.innerHTML = `
+        <div class="shell">
+          ${renderTopbar(todayStr)}
+          <main class="page-main is-broadsheet-page" id="reader-main"></main>
+          <footer class="bottombar">
+            <div class="bottom-group"><span>${esc(specialFront.specialBadge || '2027 元旦特辑')} · 展期至 1 月 5 日</span></div>
+            <div class="bottom-group">
+              <span>字号：</span>
+              <button class="b-btn ${state.size === 'sm' ? 'is-active' : ''}" data-size="sm">小</button>
+              <button class="b-btn ${state.size === 'md' ? 'is-active' : ''}" data-size="md">中</button>
+              <button class="b-btn ${state.size === 'lg' ? 'is-active' : ''}" data-size="lg">大</button>
+              <span>|</span>
+              <button class="b-btn" id="btn-bottom-normal-front">常规头版</button>
+            </div>
+          </footer>
+        </div>`;
+      bindCommon(app, specialFront);
+      renderMobileBroadsheet(app.querySelector('#reader-main'), specialFront, { isFrontTakeover: true });
+      const bNorm = app.querySelector('#btn-bottom-normal-front');
+      if (bNorm) bNorm.onclick = () => { state.forceNormalFront = true; render(); };
+      return;
+    }
+
     const freshSet = getFreshIdSet();
     const pickFront = (sec) => {
       const items = getFrontBySec(sec);
@@ -1037,7 +1148,8 @@ function render() {
   const list = getBySec(state.section, state.subFilter);
   const idx = Math.max(0, list.findIndex((a) => a.id === state.activeId));
   const art = list[idx] || getBySec(state.section, '全部')[0];
-  const isAnnotatedSec = state.section === '观澜' || state.section === '文选';
+  const isBroadsheet = Boolean(art && art.broadsheet);
+  const isAnnotatedSec = !isBroadsheet && (state.section === '观澜' || state.section === '文选');
 
   app.innerHTML = `
     <div class="shell">
@@ -1101,6 +1213,11 @@ function render() {
 
   const main = app.querySelector('#reader-main');
   if (!art) { main.innerHTML = '<p style="color:var(--ink-faint);">本栏目暂无稿件。</p>'; return; }
+
+  if (isBroadsheet) {
+    renderMobileBroadsheet(main, art, { isFrontTakeover: false });
+    return;
+  }
 
   // A. 撷英：全栏目统一横排（左上角无边框切篇 1/N ▾ ‹ › + 居中和谐双栏：左诗文 / 右手记）
   if (state.section === '撷英') {
@@ -1726,7 +1843,15 @@ function bindCommon(app, currentArt = null) {
   app.querySelectorAll('[data-nav]').forEach((b) => (b.onclick = () => {
     directoryPosition = null;
     const target = b.dataset.nav;
-    if (target === 'front') { state.mode = 'front'; state.section = '头版'; }
+    if (target === 'front') { state.forceNormalFront = false; state.mode = 'front'; state.section = '头版'; }
+    else if (target === 'special') {
+      const sp = getSpecialBroadsheet();
+      if (!sp) return;
+      state.mode = 'read';
+      state.section = sp.section || '文选';
+      state.subFilter = '全部';
+      state.activeId = sp.id;
+    }
     else { state.mode = 'dir'; state.section = target; state.subFilter = '全部'; }
     render();
   }));
