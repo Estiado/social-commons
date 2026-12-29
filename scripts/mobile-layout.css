@@ -2011,7 +2011,17 @@ body.is-front-mode .front-col-center {
 .bs-mh-seal { padding: 1px 8px 2px; border: 1px solid var(--seal); color: var(--seal); font-size: 11.5px; font-weight: 600; letter-spacing: .2em; }
 .bs-mh-title { text-align: center; font-size: 1.75rem; line-height: 1.25; font-weight: 700; letter-spacing: .08em; margin: 0 0 8px; }
 .bs-mh-sub { text-align: center; font-family: var(--font-hand); font-size: 14.5px; color: var(--ink-muted); margin: 0 0 8px; }
-.bs-mh-meta { text-align: center; font-size: 12px; color: var(--ink-faint); margin-bottom: 12px; }
+.bs-mh-meta { text-align: center; font-size: 12px; color: var(--ink-faint); margin-bottom: 10px; }
+.bs-editions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; padding: 8px 0 10px; border-top: 1px dashed var(--rule); }
+.bs-ed-btn { border: none; background: transparent; padding: 2px 0 4px; font-family: var(--font-serif); font-size: 13px; color: var(--ink-muted); border-bottom: 2px solid transparent; }
+.bs-ed-btn.is-active { color: var(--seal); font-weight: 700; border-bottom-color: var(--seal); }
+.bs-ed-sep { color: var(--ink-faint); font-size: 11px; }
+.bs-sec-intro { font-family: var(--font-hand); font-size: var(--body-size); line-height: 1.78; color: var(--seal); padding-bottom: 12px; margin: 0 0 16px; border-bottom: 1px dashed var(--rule); }
+.bs-triad-col { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px dashed var(--rule); }
+.bs-triad-col:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.bs-triad-no { font-size: 11.5px; font-weight: 700; color: var(--seal); letter-spacing: .12em; margin-bottom: 4px; }
+.bs-triad-title { font-size: 16.5px; line-height: 1.45; font-weight: 700; color: var(--ink); margin: 0 0 8px; }
+.bs-triad-p { font-size: calc(var(--body-size) - 0.5px); line-height: 1.85; color: var(--ink-muted); text-align: justify; margin: 0; }
 .bs-mh-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rule); border-bottom: 1.5px solid var(--ink); }
 .bs-toc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .bs-toc-btn { border: none; background: transparent; padding: 2px 0; font-family: var(--font-serif); font-size: 13px; color: var(--ink-muted); }

@@ -31,6 +31,7 @@ const state = {
   frontAutoSec: 45,
   phonePaused: false,
   forceNormalFront: false,
+  activeSpecialId: null,
 };
 let frontFadingIn = false;
 let viewCleanups = [];
@@ -462,8 +463,19 @@ function openEditor(art) {
   };
 }
 
+function getSpecialBroadsheets() {
+  return (store.articles || [])
+    .filter((a) => a && a.approved !== false && a.broadsheet)
+    .sort((a, b) => (Number(a.specialOrder) || 99) - (Number(b.specialOrder) || 99));
+}
 function getSpecialBroadsheet() {
-  return (store.articles || []).find((a) => a && a.approved !== false && a.broadsheet) || null;
+  const list = getSpecialBroadsheets();
+  if (!list.length) return null;
+  if (state.activeSpecialId) {
+    const picked = list.find((a) => a.id === state.activeSpecialId);
+    if (picked) return picked;
+  }
+  return list[list.length - 1];
 }
 function isSpecialFrontActive(sp = getSpecialBroadsheet()) {
   if (!sp || !sp.broadsheet) return false;
@@ -477,17 +489,26 @@ function renderMobileBroadsheet(main, art, { isFrontTakeover = false } = {}) {
   const bs = art.broadsheet;
   const mh = bs.masthead || {};
   const sections = bs.sections || [];
+  const specials = getSpecialBroadsheets();
+  const colophon = bs.colophon || { left: '高三教室电子报 · 2027 元旦特辑', right: art.source || '' };
   const renderCase = (c) => `
     <article class="bs-case ${c.tone === 'literary' ? 'is-literary' : ''}">
       ${c.no || c.tag ? `<div class="bs-case-head">${c.no ? `<span class="bs-case-no">${esc(c.no)}</span>` : ''}${c.tag ? `<span class="bs-case-tag">${esc(c.tag)}</span>` : ''}</div>` : ''}
       ${c.question ? `<p class="bs-case-question">${rich(c.question)}</p>` : ''}
-      <div class="bs-case-leads">${(c.leads || []).map((p) => `<p class="bs-lead-p">${rich(p)}</p>`).join('')}</div>
+      ${c.leads && c.leads.length ? `<div class="bs-case-leads">${c.leads.map((p) => `<p class="bs-lead-p">${rich(p)}</p>`).join('')}</div>` : ''}
       ${c.notes && c.notes.length ? `<aside class="bs-case-aside">${c.notes.map((n) => `<p class="bs-aside-p">${rich(n)}</p>`).join('')}</aside>` : ''}
     </article>`;
   const renderSec = (sec) => {
-    if (sec.layout === 'cases') {
+    if (sec.layout === 'triad') {
       return `<section class="bs-section" id="${esc(sec.id)}">
         <header class="bs-sec-head"><div class="bs-sec-title-group"><span class="bs-sec-num">${esc(sec.num)}</span><h2 class="bs-sec-title">${esc(sec.title)}</h2></div>${sec.kicker ? `<div class="bs-sec-kicker">${esc(sec.kicker)}</div>` : ''}</header>
+        <div class="bs-triad-stack">${(sec.items || []).map((it) => `<article class="bs-triad-col">${it.no ? `<div class="bs-triad-no">${esc(it.no)}</div>` : ''}<h3 class="bs-triad-title">${rich(it.title)}</h3>${(it.body || []).map((p) => `<p class="bs-triad-p">${rich(p)}</p>`).join('')}</article>`).join('')}</div>
+      </section>`;
+    }
+    if (sec.layout === 'cases') {
+      return `<section class="bs-section" id="${esc(sec.id)}">
+        <header class="bs-sec-head"><div class="bs-sec-title-group"><span class="bs-sec-num">${esc(sec.num)}</span><h2 class="bs-sec-title">${esc(sec.title)}</h2></div>${!sec.intro && sec.kicker ? `<div class="bs-sec-kicker">${esc(sec.kicker)}</div>` : ''}</header>
+        ${sec.intro ? `<p class="bs-sec-intro">${rich(sec.intro)}</p>` : ''}
         <div class="bs-cases-stack">${(sec.cases || []).map(renderCase).join('')}</div>
       </section>`;
     }
@@ -511,15 +532,17 @@ function renderMobileBroadsheet(main, art, { isFrontTakeover = false } = {}) {
       const first = paras[0] || '';
       const dm = first.match(/^([\s\S])([\s\S]*)$/);
       const firstHtml = dm ? `<p class="bs-speech-p is-first"><span class="bs-drop-cap">${esc(dm[1])}</span>${rich(dm[2])}</p>` : `<p class="bs-speech-p">${rich(first)}</p>`;
+      const salutation = sec.salutation || [];
       return `<section class="bs-speech" id="${esc(sec.id)}">
-        <header class="bs-speech-head"><div class="bs-speech-kicker">元旦附刊 · 岁末赠言</div><h2 class="bs-speech-title">${esc(sec.title)}</h2>${sec.subtitle ? `<div class="bs-speech-sub">${esc(sec.subtitle)}</div>` : ''}</header>
-        <div class="bs-speech-salutation">${(sec.salutation || []).map((s) => `<p>${esc(s)}</p>`).join('')}</div>
+        <header class="bs-speech-head"><div class="bs-speech-kicker">${esc(sec.kickerLabel || '元旦附刊 · 岁末赠言')}</div><h2 class="bs-speech-title">${esc(sec.title)}</h2>${sec.subtitle ? `<div class="bs-speech-sub">${esc(sec.subtitle)}</div>` : ''}</header>
+        ${salutation.length ? `<div class="bs-speech-salutation">${salutation.map((s) => `<p>${esc(s)}</p>`).join('')}</div>` : ''}
         <div class="bs-speech-body">${firstHtml}${paras.slice(1).map((p) => `<p class="bs-speech-p">${rich(p)}</p>`).join('')}</div>
         ${sec.closing ? `<div class="bs-speech-closing">${esc(sec.closing)}</div>` : ''}
       </section>`;
     }
     return '';
   };
+  const edHtml = specials.length > 1 ? `<div class="bs-editions" role="tablist">${specials.map((sp, i) => `<button type="button" class="bs-ed-btn ${sp.id === art.id ? 'is-active' : ''}" data-bs-edition="${esc(sp.id)}">${esc(sp.specialTabLabel || `第${i + 1}辑`)}</button>`).join('<span class="bs-ed-sep">/</span>')}</div>` : '';
   const tocHtml = sections.map((s) => `<button type="button" class="bs-toc-btn" data-bs-scroll="${esc(s.id)}"><span class="bs-toc-num">${esc(s.num)}</span>${esc(s.title.replace(/？$/, ''))}</button>`).join('<span class="bs-toc-sep">·</span>');
   main.innerHTML = `<div class="broadsheet-wall">
     <header class="bs-masthead">
@@ -527,14 +550,25 @@ function renderMobileBroadsheet(main, art, { isFrontTakeover = false } = {}) {
       <h1 class="bs-mh-title">${esc(mh.title || art.title)}</h1>
       ${mh.subtitle ? `<p class="bs-mh-sub">${esc(mh.subtitle)}</p>` : ''}
       <div class="bs-mh-meta">${esc(mh.rightMeta || art.source || '')}</div>
+      ${edHtml}
       <div class="bs-mh-bar">
         <nav class="bs-toc">${tocHtml}</nav>
         ${isFrontTakeover ? '<button type="button" class="bs-sw-trigger" id="btn-to-normal-front">常规头版 ↗</button>' : ''}
       </div>
     </header>
     <div class="bs-body">${sections.map(renderSec).join('')}</div>
-    <footer class="bs-colophon"><span>高三教室电子报 · 2027 元旦特辑</span><span>案例：教语文的小苏老师 · 致辞：程乐松教授</span></footer>
+    <footer class="bs-colophon"><span>${esc(colophon.left || '高三教室电子报 · 2027 元旦特辑')}</span><span>${esc(colophon.right || '')}</span></footer>
   </div>`;
+  main.querySelectorAll('[data-bs-edition]').forEach((btn) => {
+    btn.onclick = () => {
+      const targetId = btn.dataset.bsEdition;
+      if (!targetId || targetId === art.id) return;
+      state.activeSpecialId = targetId;
+      if (!isFrontTakeover) state.activeId = targetId;
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+  });
   const btnNorm = main.querySelector('#btn-to-normal-front');
   if (btnNorm) btnNorm.onclick = () => { state.forceNormalFront = true; state.mode = 'front'; state.section = '头版'; render(); };
   main.querySelectorAll('[data-bs-scroll]').forEach((btn) => {
