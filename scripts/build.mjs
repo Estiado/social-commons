@@ -5,17 +5,18 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_HTML = path.join(ROOT, 'index.html');
+const NEW_YEAR_HTML = path.join(ROOT, 'newyear-2027.html');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DIST_DIR = path.join(ROOT, 'dist');
 const CLIENT_DIR = path.join(DIST_DIR, 'client');
 const MOBILE_QUERY = '(max-width: 960px)';
 
-function validateHtml(html) {
-  if (!html.includes('<div id="app"></div>')) {
+function validateHtml(html, requireAppMount = true) {
+  if (requireAppMount && !html.includes('<div id="app"></div>')) {
     throw new Error('index.html 缺少挂载节点 <div id="app"></div>');
   }
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/i);
-  if (!scriptMatch) throw new Error('index.html 缺少内联脚本');
+  if (!scriptMatch) throw new Error('HTML 缺少内联脚本');
   if (/\bimport\.meta\b/.test(scriptMatch[1])) throw new Error('内联脚本中仍残留 import.meta');
   new Function(scriptMatch[1]);
   const external = html.match(/(?:href|src)=["']https?:\/\/[^"']+["']|url\(["']?https?:\/\/[^)"']+["']?\)/gi) || [];
@@ -100,22 +101,40 @@ function applyMobileDesign(html) {
 
 function build() {
   const html = fs.readFileSync(SOURCE_HTML, 'utf8').replace(/^\uFEFF/, '');
-  validateHtml(html);
+  validateHtml(html, true);
   const icon = html.includes('rel="icon"') ? '' : '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />';
-  const onlineHtml = applyMobileDesign(html).replace('</head>', () => icon + '\n' + phoneFonts() + '\n</head>');
-  validateHtml(onlineHtml);
+  const fontsBlock = phoneFonts();
+  const frontHtml = applyMobileDesign(html).replace('</head>', () => icon + '\n' + fontsBlock + '\n</head>');
+  validateHtml(frontHtml, true);
+
+  let landingHtml = frontHtml;
+  let hasNewYear = false;
+  if (fs.existsSync(NEW_YEAR_HTML)) {
+    const rawNy = fs.readFileSync(NEW_YEAR_HTML, 'utf8').replace(/^\uFEFF/, '');
+    validateHtml(rawNy, false);
+    const nyIcon = rawNy.includes('rel="icon"') ? '' : '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />';
+    landingHtml = rawNy.replace('</head>', () => nyIcon + '\n' + fontsBlock + '\n</head>');
+    validateHtml(landingHtml, false);
+    hasNewYear = true;
+  }
 
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   fs.mkdirSync(CLIENT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(CLIENT_DIR, 'index.html'), onlineHtml, 'utf8');
-  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), onlineHtml, 'utf8');
+  fs.writeFileSync(path.join(CLIENT_DIR, 'index.html'), landingHtml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), landingHtml, 'utf8');
+  fs.writeFileSync(path.join(CLIENT_DIR, 'front.html'), frontHtml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'front.html'), frontHtml, 'utf8');
+  if (hasNewYear) {
+    fs.writeFileSync(path.join(CLIENT_DIR, 'newyear.html'), landingHtml, 'utf8');
+  }
   if (fs.existsSync(PUBLIC_DIR)) {
     for (const entry of fs.readdirSync(PUBLIC_DIR)) {
       fs.cpSync(path.join(PUBLIC_DIR, entry), path.join(CLIENT_DIR, entry), { recursive: true });
     }
   }
-  console.log('Built social-commons online newspaper -> dist/client/index.html (' +
-    (Buffer.byteLength(onlineHtml, 'utf8') / 1024).toFixed(1) + ' KB)');
+  console.log('Built social-commons online site -> dist/client/index.html (' +
+    (Buffer.byteLength(landingHtml, 'utf8') / 1024).toFixed(1) + ' KB)' +
+    (hasNewYear ? ' [2027 新年特刊入口 + /front.html 常规头版 (' + (Buffer.byteLength(frontHtml, 'utf8') / 1024).toFixed(1) + ' KB)]' : ''));
 }
 
 build();
