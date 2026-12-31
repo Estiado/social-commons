@@ -810,6 +810,84 @@
       filter: contrast(1.06);
     }
 
+    /* 信尾无框切笺导览：读完底部直接切换上一笺 / 下一笺 / 任意篇目并平滑回顶 */
+    .ny-footer-switch {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(36, 28, 23, 0.12);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+    .ny-fsw-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 8px 2px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ny-fsw-btn:hover {
+      color: var(--crimson);
+    }
+    .ny-fsw-prev { justify-self: start; }
+    .ny-fsw-prev:hover { transform: translateX(-3px); }
+    .ny-fsw-next { justify-self: end; text-align: right; }
+    .ny-fsw-next:hover { transform: translateX(3px); }
+    .ny-fsw-dir {
+      font-size: 12.5px;
+      color: var(--crimson);
+      letter-spacing: 0.16em;
+      opacity: 0.85;
+    }
+    .ny-fsw-name {
+      font-weight: 700;
+      color: inherit;
+    }
+    .ny-fsw-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ny-fsw-num {
+      appearance: none;
+      background: transparent;
+      border: none;
+      min-width: 30px;
+      min-height: 34px;
+      padding: 4px 6px;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--ink-faint);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .ny-fsw-num:hover { color: var(--ink); }
+    .ny-fsw-num.is-active {
+      color: var(--crimson);
+      font-weight: 700;
+    }
+    .ny-fsw-num.is-active::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 3px;
+      height: 1.5px;
+      background: var(--crimson);
+    }
+
     /* ==================== 第四幕：CG 红金宣纸流光 · 岁末收尾海报 ==================== */
     .scene-finale {
       background: #330806;
@@ -1012,6 +1090,9 @@
       .letter-stage { padding: 38px 26px 46px; }
       .ny-signoff { flex-direction: column; align-items: flex-start; gap: 14px; }
       .ny-wood-stamp { width: 56px; height: 56px; margin: -8px 0 -8px 4px; }
+      .ny-footer-switch { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+      .ny-fsw-index { grid-column: 1 / -1; order: 2; padding-top: 4px; }
+      .ny-fsw-btn { font-size: 13.5px; }
       .finale-enter-front { right: 20px; bottom: 74px; }
     }
     @media (max-width: 640px) {
@@ -1283,6 +1364,24 @@
         };
       }
 
+      const CN_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+      function switchLetter(nextId, scrollTopOfLetter) {
+        if (!nextId || nextId === state.activeId) return;
+        const sheet = document.getElementById('ny-sheet');
+        sheet.classList.add('is-switching');
+        setTimeout(() => {
+          state.activeId = nextId;
+          renderTabs();
+          renderSheet();
+          if (scrollTopOfLetter) {
+            const act = document.getElementById('act-letter');
+            if (act) act.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          requestAnimationFrame(() => sheet.classList.remove('is-switching'));
+        }, 180);
+      }
+
       function renderTabs() {
         const nav = document.getElementById('ny-tabs');
         if (LETTERS.length <= 1) {
@@ -1296,17 +1395,7 @@
           </button>
         `).join('');
         nav.querySelectorAll('[data-tab]').forEach((btn) => {
-          btn.onclick = () => {
-            if (btn.dataset.tab === state.activeId) return;
-            const sheet = document.getElementById('ny-sheet');
-            sheet.classList.add('is-switching');
-            setTimeout(() => {
-              state.activeId = btn.dataset.tab;
-              renderTabs();
-              renderSheet();
-              requestAnimationFrame(() => sheet.classList.remove('is-switching'));
-            }, 180);
-          };
+          btn.onclick = () => switchLetter(btn.dataset.tab, false);
         });
       }
 
@@ -1369,7 +1458,39 @@
               <img class="ny-wood-stamp" src="${WOOD_STAMP_URI}" alt="新岁木刻朱印" />
             </span>
           </div>
+          ${(() => {
+            if (LETTERS.length <= 1) return '';
+            const curIdx = LETTERS.findIndex((x) => x.id === letter.id);
+            const prevL = LETTERS[(curIdx - 1 + LETTERS.length) % LETTERS.length];
+            const nextL = LETTERS[(curIdx + 1) % LETTERS.length];
+            const shortName = (l) => String(l.tab || l.title).replace(/^[一二三四五六七八九十]+\s*·\s*/, '');
+            const numsHtml = LETTERS.map((l, i) => `
+              <button type="button" class="ny-fsw-num ${l.id === letter.id ? 'is-active' : ''}" data-foot-tab="${esc(l.id)}" title="${esc(l.tab)}｜${esc(l.title)}">
+                ${CN_NUMS[i] || (i + 1)}
+              </button>
+            `).join('');
+            return `
+              <nav class="ny-footer-switch" aria-label="信尾切换他笺">
+                <button type="button" class="ny-fsw-btn ny-fsw-prev" data-foot-tab="${esc(prevL.id)}" title="${esc(prevL.title)}">
+                  <span class="ny-fsw-dir">‹ 上一笺</span>
+                  <span class="ny-fsw-name">${esc(shortName(prevL))}</span>
+                </button>
+                <div class="ny-fsw-index">${numsHtml}</div>
+                <button type="button" class="ny-fsw-btn ny-fsw-next" data-foot-tab="${esc(nextL.id)}" title="${esc(nextL.title)}">
+                  <span class="ny-fsw-name">${esc(shortName(nextL))}</span>
+                  <span class="ny-fsw-dir">下一笺 ›</span>
+                </button>
+              </nav>
+            `;
+          })()}
         `;
+
+        sheet.querySelectorAll('[data-foot-tab]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            switchLetter(btn.dataset.footTab, true);
+          };
+        });
 
         sheet.querySelectorAll('[data-piece-jump]').forEach((btn) => {
           btn.onclick = () => {
