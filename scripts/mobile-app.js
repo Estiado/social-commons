@@ -30,7 +30,7 @@ const state = {
   frontTick: 0,
   frontAutoSec: 45,
   phonePaused: false,
-  forceNormalFront: false,
+  forceNormalFront: typeof location !== 'undefined' && /[?&]view=front\b/.test(location.search),
   activeSpecialId: null,
 };
 let frontFadingIn = false;
@@ -542,7 +542,8 @@ function renderMobileBroadsheet(main, art, { isFrontTakeover = false } = {}) {
     }
     return '';
   };
-  const edHtml = specials.length > 1 ? `<div class="bs-editions" role="tablist">${specials.map((sp, i) => `<button type="button" class="bs-ed-btn ${sp.id === art.id ? 'is-active' : ''}" data-bs-edition="${esc(sp.id)}">${esc(sp.specialTabLabel || `第${i + 1}辑`)}</button>`).join('<span class="bs-ed-sep">/</span>')}</div>` : '';
+  const nyCoverHref = typeof location !== 'undefined' && location.protocol === 'file:' ? '../新年特刊预览.html' : '/newyear.html';
+  const edHtml = specials.length >= 1 ? `<div class="bs-editions" role="tablist"><a class="bs-ed-btn" href="${nyCoverHref}" style="text-decoration:none;">第一辑 · 2027新年献词</a><span class="bs-ed-sep">/</span>${specials.map((sp, i) => `<button type="button" class="bs-ed-btn ${sp.id === art.id ? 'is-active' : ''}" data-bs-edition="${esc(sp.id)}">${esc(sp.specialTabLabel || `第${i + 2}辑`)}</button>`).join('<span class="bs-ed-sep">/</span>')}</div>` : '';
   const tocHtml = sections.map((s) => `<button type="button" class="bs-toc-btn" data-bs-scroll="${esc(s.id)}"><span class="bs-toc-num">${esc(s.num)}</span>${esc(s.title.replace(/？$/, ''))}</button>`).join('<span class="bs-toc-sep">·</span>');
   main.innerHTML = `<div class="broadsheet-wall">
     <header class="bs-masthead">
