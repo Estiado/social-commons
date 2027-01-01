@@ -6,3 +6,6 @@
 
 /fonts/*.woff2
   Cache-Control: public, max-age=31536000, immutable
+
+/assets/ny2027/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -113,7 +113,8 @@ function build() {
     const rawNy = fs.readFileSync(NEW_YEAR_HTML, 'utf8').replace(/^\uFEFF/, '');
     validateHtml(rawNy, false);
     const nyIcon = rawNy.includes('rel="icon"') ? '' : '<link rel="icon" type="image/svg+xml" href="/favicon.svg" />';
-    landingHtml = rawNy.replace('</head>', () => nyIcon + '\n' + fontsBlock + '\n</head>');
+    const allScreenFonts = fontsBlock.replace('<style media="' + MOBILE_QUERY + '">', '<style>');
+    landingHtml = rawNy.replace('</head>', () => nyIcon + '\n' + allScreenFonts + '\n</head>');
     validateHtml(landingHtml, false);
     hasNewYear = true;
   }
